@@ -1,0 +1,238 @@
+{
+  "createdAt": "2026-10-10",
+  "workspace": "C:/Users/96110/Documents/Projects/personal_projects/checkpointer",
+  "notes": [
+    "Workspace was empty at inspection. No downloaded dependencies were added.",
+    "Directory sizes include measured files, not filesystem allocation size.",
+    "Chrome-managed test profiles are outside the extension deliverable.",
+    "Transient managed execution outputs are application-managed and not inventoried as workspace files."
+  ],
+  "artifacts": [
+    {
+      "owner": "Codex for user",
+      "purpose": "Chrome extension source/configuration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\.gitignore",
+      "sizeBytes": 36,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Chrome extension source/configuration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\anchors.js",
+      "sizeBytes": 5095,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "content.js",
+        "tests/regression.html"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Chrome extension source/configuration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\background.js",
+      "sizeBytes": 1932,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Chrome extension source/configuration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\content.js",
+      "sizeBytes": 11626,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "popup.js",
+        "background.js",
+        "tests/regression.js"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Growing-page demonstration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\demo.css",
+      "sizeBytes": 553,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Growing-page demonstration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\demo.html",
+      "sizeBytes": 554,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Growing-page demonstration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\demo.js",
+      "sizeBytes": 1339,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Chrome extension source/configuration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\manifest.json",
+      "sizeBytes": 553,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Chrome extension source/configuration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\popup.css",
+      "sizeBytes": 579,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Chrome extension source/configuration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\popup.html",
+      "sizeBytes": 424,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Chrome extension source/configuration",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\popup.js",
+      "sizeBytes": 775,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Installation and usage guide",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\README.md",
+      "sizeBytes": 3990,
+      "classification": "AI-generated deliverable",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Regression verification",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\tests\\background.test.cjs",
+      "sizeBytes": 2140,
+      "classification": "AI-generated verification artifact",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Regression verification",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\tests\\regression.html",
+      "sizeBytes": 243,
+      "classification": "AI-generated verification artifact",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Regression verification",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\tests\\regression.js",
+      "sizeBytes": 5950,
+      "classification": "AI-generated verification artifact",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Regression verification",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\tests\\results.txt",
+      "sizeBytes": 877,
+      "classification": "AI-generated verification artifact",
+      "knownDependents": [
+        "README.md"
+      ]
+    },
+    {
+      "owner": "Chrome, invoked by Codex",
+      "purpose": "Isolated headless regression browser profile, including caches/settings/logs",
+      "location": "C:\\Users\\96110\\AppData\\Local\\Temp\\checkpointer-chrome-SIr1uP",
+      "sizeBytes": 5650986,
+      "sizeMeasurementComplete": true,
+      "classification": "Disposable support directory",
+      "knownDependents": [
+        "Headless Chrome regression checks"
+      ],
+      "status": "Retained outside workspace"
+    },
+    {
+      "owner": "Chrome, invoked by Codex",
+      "purpose": "Isolated headless regression browser profile, including caches/settings/logs",
+      "location": "C:\\Users\\96110\\AppData\\Local\\Temp\\checkpointer-regression",
+      "sizeBytes": 6686390,
+      "sizeMeasurementComplete": true,
+      "classification": "Disposable support directory",
+      "knownDependents": [
+        "Headless Chrome regression checks"
+      ],
+      "status": "Retained outside workspace"
+    },
+    {
+      "owner": "Chrome, invoked by Codex",
+      "purpose": "Isolated headless regression browser profile, including caches/settings/logs",
+      "location": "C:\\Users\\96110\\AppData\\Local\\Temp\\checkpointer-regression-2",
+      "sizeBytes": 7748970,
+      "sizeMeasurementComplete": true,
+      "classification": "Disposable support directory",
+      "knownDependents": [
+        "Headless Chrome regression checks"
+      ],
+      "status": "Retained outside workspace"
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Temporary browser DOM result capture",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\tests\\chrome-result.html",
+      "sizeBytes": 0,
+      "classification": "Disposable support artifact",
+      "knownDependents": [
+        "tests/results.txt"
+      ],
+      "status": "Removed after extracting results"
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Artifact ownership registry",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\ARTIFACT_OWNERSHIP.md",
+      "sizeBytes": 4886,
+      "classification": "AI-generated deliverable",
+      "knownDependents": []
+    },
+    {
+      "owner": "Codex for user",
+      "purpose": "Artifact ownership registry",
+      "location": "C:\\Users\\96110\\Documents\\Projects\\personal_projects\\checkpointer\\artifact-ownership.json",
+      "sizeBytes": 8506,
+      "classification": "AI-generated deliverable",
+      "knownDependents": []
+    }
+  ]
+}

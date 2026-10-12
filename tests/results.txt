@@ -1,0 +1,27 @@
+PASS capture text anchor
+PASS preserve anchor after growth above and below
+PASS recover from replaced DOM using durable anchor
+PASS jump within nested scrolling container
+PASS recover when stable attribute disappears
+PASS refuse ambiguous duplicate text
+PASS stable message identity resolves duplicate content
+PASS resolve across formatting and whitespace changes
+PASS report removed content
+PASS caret capture maps to text range
+PASS open empty checkpoint panel
+PASS pick and save checkpoint through UI
+PASS rename saved checkpoint
+PASS jump from saved checkpoint button
+PASS delete checkpoint from UI
+PASS close panel
+ALL PASSED (16)
+
+✔ service worker serializes writes, isolates pages, persists rename/delete and enforces limit (2377.7792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2476.1444
