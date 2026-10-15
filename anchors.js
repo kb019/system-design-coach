@@ -49,17 +49,22 @@
     return {mark:{id:crypto.randomUUID(),label:quote.slice(0,70),quote,prefix:context.text.slice(Math.max(0,contextStart-64),contextStart),suffix:context.text.slice(contextStart+quote.length,contextStart+quote.length+64),selector,createdAt:Date.now(),viewportOffset:Math.max(24,Math.min(innerHeight-80,range.getBoundingClientRect().top))},range};
   }
   function candidates(data,mark) {
-    const matches = []; let from = 0;
-    while (from <= data.text.length) {
-      const at = data.text.indexOf(mark.quote,from); if (at < 0) break;
-      let score = 0;
-      if (mark.prefix && data.text.slice(Math.max(0,at-mark.prefix.length),at) === mark.prefix) score += 2;
-      if (mark.suffix && data.text.slice(at+mark.quote.length,at+mark.quote.length+mark.suffix.length) === mark.suffix) score += 2;
-      matches.push({at,score}); from = at+1;
+    function run(q) {
+      const matches = []; let from = 0;
+      while (from <= data.text.length) {
+        const at = data.text.indexOf(q,from); if (at < 0) break;
+        let score = 0;
+        if (mark.prefix && data.text.slice(Math.max(0,at-mark.prefix.length),at) === mark.prefix) score += 2;
+        if (mark.suffix && data.text.slice(at+q.length,at+q.length+mark.suffix.length) === mark.suffix) score += 2;
+        matches.push({at,score,len:q.length}); from = at+1;
+      }
+      return matches;
     }
+    let matches = run(mark.quote);
+    if (!matches.length && mark.quote.length > 60) matches = run(mark.quote.slice(0,60));
+    if (!matches.length) return null;
     matches.sort((a,b) => b.score-a.score);
-    if (!matches.length || (matches.length > 1 && matches[0].score === matches[1].score)) return null;
-    return makeRange(data,matches[0].at,mark.quote.length);
+    return makeRange(data,matches[0].at,matches[0].len);
   }
   function resolve(mark,liveRange) {
     if (liveRange?.startContainer.isConnected && liveRange.toString().replace(/\s+/g,' ').trim() === mark.quote.trim()) return liveRange;

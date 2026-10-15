@@ -9,7 +9,7 @@
   const $ = selector => shadow.querySelector(selector);
   let opened = false, picking = false, marks = [], busy = false, navigationVersion = 0, flashTimer, dragging = false, dragOffsetX = 0, dragOffsetY = 0;
   let pageUrl = url(); const live = new Map();
-  function url() { const value = new URL(location.href); value.hash = ''; return value.href; }
+  function url() { return location.href; }
   function status(text) { $('.status').textContent = text; }
   async function store(operation,extra = {}) {
     const result = await chrome.runtime.sendMessage({type:'checkpoint-store',url:pageUrl,operation,...extra});
@@ -18,6 +18,7 @@
     return result.marks;
   }
   async function reload() {
+    pageUrl = url();
     const version = ++navigationVersion;
     try { const result = await store('list'); if (version !== navigationVersion) return; marks = result; render(); }
     catch(error) { status(error.message); }
@@ -85,6 +86,7 @@
   }
   async function save(element,caret) {
     if (busy) return; busy = true;
+    pageUrl = url();
     const version = navigationVersion;
     try {
       const captured = anchors.capture(element,caret);
@@ -102,11 +104,53 @@
   function go(mark) {
     cancelPick();
     const range = anchors.resolve(mark,live.get(mark.id));
-    if (!range) { status('Passage not found or matches several places. Load the older content and try again.'); return; }
+    if (!range) { seekAndGo(mark); return; }
     live.set(mark.id,range); anchors.jump(range,mark.viewportOffset);
     paint(range.getBoundingClientRect()); clearTimeout(flashTimer);
     flashTimer = setTimeout(() => { if (!picking) $('.outline').style.display = 'none'; },1600);
     status('Back at "'+mark.label+'".');
+  }
+  function seekAndGo(mark) {
+    status('Scrolling to find your checkpoint…');
+    let found = false;
+    function land(range) {
+      found = true; clearInterval(ticker); observer.disconnect();
+      live.set(mark.id,range); anchors.jump(range,mark.viewportOffset);
+      paint(range.getBoundingClientRect()); clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => { if (!picking) $('.outline').style.display = 'none'; },1600);
+      status('Back at "'+mark.label+'".');
+    }
+    const observer = new MutationObserver(() => {
+      if (found) return;
+      const range = anchors.resolve(mark,live.get(mark.id));
+      if (range) land(range);
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    // Find the most-scrolled scrollable container (chat UIs scroll a div, not window)
+    let container = null, bestTop = 0;
+    document.querySelectorAll('*').forEach(el => {
+      if (el.scrollTop > bestTop) {
+        const s = getComputedStyle(el);
+        if (/(auto|scroll|overlay)/.test(s.overflowY)) { container = el; bestTop = el.scrollTop; }
+      }
+    });
+    let prevWinY = -1, prevContTop = -1, stuckTicks = 0;
+    const ticker = setInterval(() => {
+      if (found) { clearInterval(ticker); return; }
+      const winY = window.scrollY;
+      const contTop = container ? container.scrollTop : 0;
+      const moved = winY !== prevWinY || contTop !== prevContTop;
+      prevWinY = winY; prevContTop = contTop;
+      if (!moved) stuckTicks++; else stuckTicks = 0;
+      // Reached the top and nothing more is loading — give up
+      if (stuckTicks >= 3) {
+        clearInterval(ticker); observer.disconnect();
+        if (!found) status('Checkpoint not found — content may no longer be available on this page.');
+        return;
+      }
+      window.scrollBy({top:-window.innerHeight*3,behavior:'instant'});
+      if (container) container.scrollBy({top:-container.clientHeight*3,behavior:'instant'});
+    },200);
   }
   function open() {
     if (!host.isConnected) document.documentElement.append(host);
@@ -155,11 +199,20 @@
     if (message.type === 'checkpoint-open') open();
     if (message.type === 'checkpoint-toggle') opened ? close() : open();
   });
-  open();
-  // Conversations in single-page applications change URL without reloading this script.
-  setInterval(() => {
+  // Detect SPA navigation immediately rather than polling
+  function handleUrlChange() {
     if (url() === pageUrl) return;
     pageUrl = url(); navigationVersion++; live.clear(); marks = []; cancelPick();
     if (opened) { status(''); render(); reload(); }
-  },1000);
+  }
+  const _push = history.pushState.bind(history);
+  const _replace = history.replaceState.bind(history);
+  history.pushState = (...a) => { _push(...a); handleUrlChange(); };
+  history.replaceState = (...a) => { _replace(...a); handleUrlChange(); };
+  window.addEventListener('popstate', handleUrlChange);
+  window.addEventListener('hashchange', handleUrlChange);
+  // Catch navigations that bypass our pushState wrapper (SPA routers that saved the original ref)
+  const titleEl = document.querySelector('title');
+  if (titleEl) new MutationObserver(handleUrlChange).observe(titleEl, {childList:true, characterData:true, subtree:true});
+  setInterval(handleUrlChange, 300);
 })();

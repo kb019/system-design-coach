@@ -2,9 +2,7 @@ let queue = Promise.resolve();
 const keyFor = url => 'page:' + url;
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (!sender.tab || message?.type !== 'checkpoint-store') return;
-  const url = new URL(sender.url); url.hash = '';
-  if (message.url !== url.href) { reply({error:'Page changed. Open Checkpointer again.'}); return; }
-  const key = keyFor(url.href);
+  const key = keyFor(sender.tab.url || message.url);
   queue = queue.catch(() => {}).then(async () => {
     const data = await chrome.storage.local.get(key);
     let marks = data[key] || [];
