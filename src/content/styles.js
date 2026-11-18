@@ -104,19 +104,7 @@
       transform: scale(.97);
     }
 
-    .secondary {
-      background: #fdeedb;
-      color: #8a5320;
-      border-radius: 999px;
-      padding: 10px 16px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
 
-    .secondary:hover {
-      background: #fbe3c8;
-    }
 
     .meta {
       display: flex;

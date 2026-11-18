@@ -247,17 +247,13 @@
   }
 
   // ---- Capture and resolve ----
-  function capture(x, y, selection) {
+  function capture(x, y) {
     const data = index();
     let start = -1;
-    if (selection && !selection.collapsed)
-      start = positionAt(data, selection.startContainer, selection.startOffset);
-    else {
-      const caret = caretAt(x, y);
-      const at = caret ? positionAt(data, caret.node, caret.offset) : -1;
-      if (at >= 0 && Math.abs(makeRange(data, at, 1).getBoundingClientRect().top - y) < 160)
-        start = at;
-    }
+    const caret = caretAt(x, y);
+    const at = caret ? positionAt(data, caret.node, caret.offset) : -1;
+    if (at >= 0 && Math.abs(makeRange(data, at, 1).getBoundingClientRect().top - y) < 160)
+      start = at;
     if (start < 0) start = visibleStart(data, y);
     if (start < 0) throw new Error('Choose a passage with text.');
     // Begin at a word boundary so the label reads naturally.

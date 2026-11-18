@@ -20,7 +20,6 @@
       </header>
       <div class="actions">
         <button class="primary" id="pick">＋ Pick a point</button>
-        <button class="secondary" id="current">Mark here</button>
       </div>
       <div class="status" role="status" aria-live="polite">
         <span class="spin"></span>
@@ -483,17 +482,6 @@
     cat('pick', 'Show me where…');
     document.addEventListener('click', pick, true);
     document.addEventListener('mousemove', hover, true);
-  });
-  $('#current').addEventListener('click', () => {
-    cancelPick();
-    stopJob();
-    const selection = window.getSelection();
-    let range = null;
-    if (selection?.rangeCount && !selection.isCollapsed) {
-      const candidate = selection.getRangeAt(0);
-      if (!host.contains(candidate.commonAncestorContainer)) range = candidate;
-    }
-    save(() => anchors.capture(innerWidth / 2, innerHeight * 0.3, range));
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !opened) return;

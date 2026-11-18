@@ -11,8 +11,8 @@ A link if it's public, otherwise the name of the site.
 Pick one, or describe it: it landed in the wrong place / it said "could not find it" / nothing
 happened / something else.
 
-**How you saved it**
-"Mark here" or "Pick a point". Was anything selected?
+**Where you picked the point**
+A sentence or two about the passage you clicked.
 
 **What you did to go back**
 For example: reloaded the page and clicked the checkpoint.

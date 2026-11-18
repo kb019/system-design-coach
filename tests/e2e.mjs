@@ -210,7 +210,7 @@ async function waitForMessage(tab, pattern, seconds = 60) {
 const results = [];
 
 /** Save a checkpoint after `prepare`, reload, click it, and check where the passage ends up. */
-async function scenario(label, name, prepare, {via = 'current', slow = false} = {}) {
+async function scenario(label, name, prepare, {slow = false} = {}) {
   if (QUICK && slow) return console.log(`SKIP ${label} (slow)`);
   const tab = await browser.newPage();
   await tab.setViewport({width: 1200, height: 800});
@@ -220,11 +220,8 @@ async function scenario(label, name, prepare, {via = 'current', slow = false} = 
   await openPanel(tab, name);
   await tab.evaluate(prepare);
   await sleep(500);
-  if (via === 'current') await inPanel(tab, root => root.querySelector('#current').click());
-  else {
-    await inPanel(tab, root => root.querySelector('#pick').click());
-    await tab.mouse.click(600, 300);
-  }
+  await inPanel(tab, root => root.querySelector('#pick').click());
+  await tab.mouse.click(600, 300);
   await sleep(300);
   const mark = await savedMark(tab);
   const expected = mark.pos.top;
@@ -254,7 +251,8 @@ async function missingPassage() {
   await tab.goto(`${origin}/static`);
   await tab.evaluate(() => localStorage.clear());
   await openPanel(tab, 'static');
-  await inPanel(tab, root => root.querySelector('#current').click());
+  await inPanel(tab, root => root.querySelector('#pick').click());
+  await tab.mouse.click(600, 300);
   await sleep(300);
   await tab.evaluate(() => {
     const key = 'cp:' + location.href;
@@ -277,8 +275,7 @@ async function missingPassage() {
 const scrollWindowTo = y => `window.scrollTo(0, ${y})`;
 const scrollBox = y => `document.getElementById('sc').scrollTop = ${y}`;
 
-await scenario('static page, Mark here', 'static', scrollWindowTo(150 * 72));
-await scenario('static page, Pick', 'static', scrollWindowTo(150 * 72), {via: 'pick'});
+await scenario('static page', 'static', scrollWindowTo(150 * 72));
 await scenario('layout shifts after load', 'lazyimg', scrollWindowTo(6000));
 await scenario('virtualized list', 'virtual', scrollBox(25000));
 await scenario('chat, recent message', 'chat', scrollBox(600));

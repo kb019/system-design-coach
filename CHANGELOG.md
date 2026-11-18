@@ -10,6 +10,7 @@
 - New cat mascot. It reads the page while searching, cheers when it finds the passage, looks sad
   when it can't, and watches your pointer while you pick a point.
 - The checkpoint list can be collapsed.
+- Removed the "Mark here" button. Checkpoints are saved with "Pick a point".
 - Moved the code into `src/`, added Prettier and real-Chrome end-to-end tests, and rewrote the
   README.
 

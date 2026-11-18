@@ -6,8 +6,8 @@ Thanks for taking a look. Bug reports, ideas and pull requests are all welcome.
 
 The most useful thing you can tell me is **which site or page** it happened on and **what you
 saw**: it landed in the wrong place, it said "could not find it", or nothing happened at all. If
-the page is public, a link helps a lot. Your Chrome version and whether the checkpoint was saved
-with **Mark here** or **Pick a point** are also worth including.
+the page is public, a link helps a lot. Your Chrome version and roughly where on the page you clicked
+when you picked the point are also worth including.
 
 ## Setting up
 
