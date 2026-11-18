@@ -3,6 +3,8 @@
   "version": "1.0.2",
   "private": true,
   "description": "Chrome extension that bookmarks passages in long pages and takes you back to them.",
+  "license": "MIT",
+  "author": "Bhargav Kodali",
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",

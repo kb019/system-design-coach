@@ -122,6 +122,10 @@ tests/
   e2e.mjs               Search checks in real Chrome
 ```
 
-Pull requests and bug reports are welcome. If a checkpoint fails to come back on a particular site,
-the site and what you saw (wrong spot, "could not find it", nothing happening) is the most useful
-thing to include.
+Pull requests and bug reports are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)). If a checkpoint
+fails to come back on a particular site, the site and what you saw (wrong spot, "could not find it",
+nothing happening) is the most useful thing to include.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
