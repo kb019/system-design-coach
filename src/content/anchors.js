@@ -68,7 +68,9 @@
       watcher.observe(document.documentElement, {
         childList: true,
         subtree: true,
-        characterData: true
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['hidden', 'aria-hidden']
       });
     }
     if (watcher.takeRecords().length) cache = null;
@@ -188,6 +190,8 @@
   }
 
   // ---- Scrolling model: one main scroller (window or an inner element) per page ----
+  // Fallback guess: the tallest scrollable area, ignoring navigation sidebars (a long chat list
+  // can be taller than the conversation itself).
   function mainScroller() {
     const root = document.scrollingElement || document.documentElement;
     let best = null,
@@ -197,13 +201,80 @@
       if (
         range > bestRange &&
         el.clientHeight >= innerHeight * 0.4 &&
-        scrollY_.test(getComputedStyle(el).overflowY)
+        scrollY_.test(getComputedStyle(el).overflowY) &&
+        !el.closest('nav,aside,[role="navigation"],[role="complementary"]')
       ) {
         best = el;
         bestRange = range;
       }
     }
     return {el: best};
+  }
+  // The scrolling area a passage lives in: the tallest large scroller around it, or the window.
+  function scrollerOf(element) {
+    let best = null,
+      bestRange = 0;
+    for (const parent of scrollParents(element)) {
+      if (parent.clientHeight < innerHeight * 0.4) continue;
+      const range = parent.scrollHeight - parent.clientHeight;
+      if (range > bestRange) {
+        best = parent;
+        bestRange = range;
+      }
+    }
+    return {el: best};
+  }
+  // A selector that finds the same element again after a reload.
+  function describe(element) {
+    if (!element) return null;
+    const parts = [];
+    for (
+      let node = element;
+      node && node !== document.body && node !== document.documentElement;
+      node = node.parentElement
+    ) {
+      if (node.id && document.querySelectorAll('[id="' + CSS.escape(node.id) + '"]').length === 1) {
+        parts.unshift('#' + CSS.escape(node.id));
+        return parts.join(' > ');
+      }
+      const tag = node.tagName.toLowerCase();
+      const same = [...node.parentElement.children].filter(child => child.tagName === node.tagName);
+      parts.unshift(same.length > 1 ? tag + ':nth-of-type(' + (same.indexOf(node) + 1) + ')' : tag);
+    }
+    return 'body > ' + parts.join(' > ');
+  }
+  // The scroller saved with a checkpoint if it is still there, otherwise a best guess.
+  function pickScroller(descriptor) {
+    let saved = null;
+    try {
+      saved = descriptor ? document.querySelector(descriptor) : null;
+    } catch {}
+    if (saved && saved.scrollHeight - saved.clientHeight > 50) return {el: saved};
+    return mainScroller();
+  }
+  // True when the visible part of the scroller shows almost no text: placeholders or skeletons
+  // that a site has not filled in yet.
+  function looksBlank(scroller) {
+    const box = scroller.el
+      ? scroller.el.getBoundingClientRect()
+      : {left: 0, top: 0, width: innerWidth, height: innerHeight};
+    let seen = 0,
+      withText = 0;
+    for (let row = 1; row <= 5; row++) {
+      for (let column = 1; column <= 4; column++) {
+        const element = document.elementFromPoint(
+          box.left + (box.width * column) / 5,
+          box.top + (box.height * row) / 6
+        );
+        if (!element || element.closest('[data-checkpointer-root]')) continue;
+        seen++;
+        if (
+          [...element.childNodes].some(node => node.nodeType === 3 && node.data.trim().length > 8)
+        )
+          withText++;
+      }
+    }
+    return seen > 0 && withText / seen < 0.1;
   }
   function metrics(scroller) {
     if (scroller.el)
@@ -233,7 +304,7 @@
   }
   // Where the passage sits in the scroller, so a later search can start next to it.
   function position(range) {
-    const scroller = mainScroller(),
+    const scroller = scrollerOf(range.startContainer.parentElement || document.body),
       top = rectTop(range),
       now = metrics(scroller);
     const base = scroller.el ? scroller.el.getBoundingClientRect().top : 0;
@@ -241,6 +312,7 @@
     return {
       y,
       total: now.total,
+      scroller: describe(scroller.el),
       ratio: y / Math.max(1, now.total),
       top: clamp(top, 24, Math.max(24, innerHeight - 80))
     };
@@ -430,13 +502,23 @@
       atBottom = false,
       waited = false,
       lastMax = -1,
-      scroller = mainScroller();
+      scroller = pickScroller(mark.pos?.scroller);
     let changes = 0;
+    // Set `window.__checkpointerDebug = true` in the page's console to see how a search proceeds.
+    const debug = (...details) =>
+      globalThis.__checkpointerDebug && console.log('[checkpointer]', ...details);
+    debug('search started in', scroller.el || 'window', 'hint', mark.pos);
     const observer = new MutationObserver(() => {
       dirty = true;
       changes++;
     });
-    observer.observe(document.body, {childList: true, subtree: true, characterData: true});
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['hidden', 'aria-hidden']
+    });
     let off = () => {};
     const timer = setInterval(tick, 50);
     function stop() {
@@ -466,7 +548,7 @@
           options.onFound?.(range);
           return;
         }
-        if (changed) quiet = 4; // new content arrived but not the passage: keep moving without waiting
+        if (changed) quiet = 5; // new content arrived but not the passage: keep moving without waiting
       }
       // A page that never changes while we scroll has nothing more to reveal.
       if (steps >= 6 && changes === 0) {
@@ -477,6 +559,7 @@
       const settled =
         document.readyState === 'complete' && quiet >= 60 && Date.now() - began >= 5000;
       if (Date.now() - began > 60000 || (atTop && atBottom && settled)) {
+        debug('gave up after', Date.now() - began, 'ms; changes', changes);
         stop();
         options.onGiveUp?.();
         return;
@@ -485,9 +568,14 @@
         waited = true;
         options.onWait?.();
       }
-      if (++rescan % 100 === 0) scroller = mainScroller();
-      // After each scroll give the page a moment to render or fetch before moving on.
-      if (quiet < 4 && wait > 0) {
+      if (++rescan % 100 === 0) scroller = pickScroller(mark.pos?.scroller);
+      // After each scroll give the page time to render before moving on. If what is on screen is
+      // still blank (placeholders waiting to be filled in), wait much longer.
+      if (wait > 0 && quiet < 5) {
+        wait--;
+        return;
+      }
+      if (wait > 0 && quiet < 16 && looksBlank(scroller)) {
         wait--;
         return;
       }
@@ -515,10 +603,22 @@
       top = clamp(top, 0, max);
       if (top >= max) atBottom = true;
       if (top <= 0) atTop = true;
+      debug(
+        'step',
+        steps,
+        'to',
+        Math.round(top),
+        'of',
+        Math.round(max),
+        'changes',
+        changes,
+        'blank',
+        looksBlank(scroller)
+      );
       options.onStep?.({progress: max ? top / max : 0, direction: top >= now.y ? 1 : -1});
       scrollTo(scroller, top);
       quiet = 0;
-      wait = 20;
+      wait = 30;
     }
     off = watchUser(options.ignore, () => {
       stop();
