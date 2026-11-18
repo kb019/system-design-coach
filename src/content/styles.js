@@ -799,6 +799,59 @@
       animation-duration: 1.1s;
     }
 
+    /* Walking home: seen from behind, bobbing along with its paws taking turns. */
+    .walk .face {
+      display: none;
+    }
+
+    .walk .nape {
+      display: block;
+    }
+
+    .walk .inner {
+      opacity: 0;
+    }
+
+    .rcat.walk .cat {
+      animation: hopwalk .42s ease-in-out infinite;
+    }
+
+    .rcat.walk .head {
+      animation: waddle .42s ease-in-out infinite alternate;
+      transform-origin: 40px 56px;
+    }
+
+    .rcat.walk .tail {
+      animation-duration: .5s;
+    }
+
+    .walk .pl {
+      animation: pawstep .42s ease-in-out infinite;
+    }
+
+    .walk .pr {
+      animation: pawstep .42s ease-in-out -.21s infinite;
+    }
+
+    @keyframes waddle {
+      from {
+        transform: rotate(-4deg);
+      }
+      to {
+        transform: rotate(4deg);
+      }
+    }
+
+    @keyframes pawstep {
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
     @keyframes armswing {
       0% {
         transform: rotate(-26deg);

@@ -263,9 +263,27 @@
     roaming = true;
     roamTo(spot.x, spot.y, 'search', 1);
   }
+  // The cat turns around and walks back to the panel, shrinking as it goes, then settles in.
+  function roamHome() {
+    clearTimeout(roamTimer);
+    const home = $('.mascot').getBoundingClientRect();
+    rcat.setAttribute('class', 'rcat walk');
+    roamer.classList.remove('searching');
+    scan.classList.remove('on');
+    roamer.style.transitionDuration = '1.3s,.3s';
+    roamer.style.transform =
+      'translate(' +
+      Math.round(home.left - (ROAM_W - home.width) / 2) +
+      'px,' +
+      Math.round(home.bottom - ROAM_H) +
+      'px)';
+    roamer.style.setProperty('--s', home.width / ROAM_W);
+    roamTimer = setTimeout(() => roamEnd(), 1350);
+  }
   function roamEnd(delay = 0) {
     clearTimeout(roamTimer);
     const done = () => {
+      roamer.style.transitionDuration = '';
       roamer.classList.remove('on', 'searching');
       scan.classList.remove('on');
       roaming = false;
@@ -378,7 +396,7 @@
       1.12
     );
     $('.caption').textContent = 'Found it!';
-    roamTimer = setTimeout(() => roamEnd(), 2800);
+    roamTimer = setTimeout(roamHome, 2800);
   }
   function search(mark) {
     status('Looking for it…', true);
@@ -404,7 +422,7 @@
         roamer.classList.remove('searching');
         scan.classList.remove('on');
         $('.caption').textContent = "Couldn't find it.";
-        roamEnd(3400);
+        roamTimer = setTimeout(roamHome, 3400);
         status('Could not find it. The text may have changed or been removed.');
       },
       onCancel: () => {

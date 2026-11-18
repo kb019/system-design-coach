@@ -47,8 +47,8 @@
           <ellipse cx="40" cy="58" rx="24" ry="14" fill="url(#fur)"/>
           <ellipse cx="40" cy="63" rx="14" ry="8" fill="url(#cream)" opacity=".9"/>
           <path d="M24 52 q-1 4 1 7 M56 52 q1 4 -1 7" stroke="#c9772c" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".6"/>
-          <ellipse cx="29" cy="69" rx="7.5" ry="3.8" fill="url(#cream)"/>
-          <ellipse cx="51" cy="69" rx="7.5" ry="3.8" fill="url(#cream)"/>
+          <ellipse class="paw pl" cx="29" cy="69" rx="7.5" ry="3.8" fill="url(#cream)"/>
+          <ellipse class="paw pr" cx="51" cy="69" rx="7.5" ry="3.8" fill="url(#cream)"/>
           <path d="M27 68 v2.4 M31 68 v2.4 M49 68 v2.4 M53 68 v2.4" stroke="#e5bf94" stroke-width="1" stroke-linecap="round"/>
           <g class="head">
             <g class="ear el">
