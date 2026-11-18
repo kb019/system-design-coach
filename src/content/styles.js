@@ -36,8 +36,8 @@
     header {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 14px 12px 8px 14px;
+      justify-content: space-between;
+      padding: 12px 10px 0 18px;
       cursor: grab;
       -webkit-user-select: none;
       user-select: none;
@@ -45,21 +45,14 @@
 
     h2 {
       margin: 0;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: -.3px;
     }
 
-    .caption {
-      margin: 1px 0 0;
-      font-size: 12px;
-      color: #9a8b7a;
-      min-height: 18px;
-    }
 
     .close {
-      margin-left: auto;
-      align-self: flex-start;
+      flex: none;
     }
 
     button {
@@ -88,38 +81,16 @@
       color: #8a5320;
     }
 
-    .actions {
-      padding: 6px 14px 12px;
-      display: flex;
-      gap: 8px;
-    }
 
-    .primary {
-      flex: 1;
-      background: #e8893a;
-      color: #fff;
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 12px;
-      transition: background .12s,transform .12s;
-    }
 
-    .primary:hover {
-      background: #d97a2c;
-    }
 
-    .primary:active {
-      transform: scale(.97);
-    }
 
 
 
     .metabar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-right: 12px;
+      justify-content: flex-start;
     }
 
     .meta {
@@ -141,31 +112,9 @@
       color: #8a5320;
     }
 
-    .clear {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: none;
-      color: #b3a291;
-      font-size: 10px;
-      letter-spacing: .7px;
-      text-transform: uppercase;
-      font-weight: 600;
-      transition: background .12s,color .12s;
-    }
 
-    .clear[hidden] {
-      display: none;
-    }
 
-    .clear:hover {
-      background: #fdeedb;
-      color: #8a5320;
-    }
 
-    .clear.confirm {
-      background: #fdecea;
-      color: #a2452f;
-    }
 
     .chev {
       flex: none;
@@ -362,9 +311,210 @@
       box-shadow: 0 0 0 3px rgba(232,137,58,.18);
     }
 
+    /* The cat sits in the middle with a speech bubble; the buttons are round and sit beside it. */
+    .stage {
+      display: grid;
+      grid-template-columns: 78px 1fr 78px;
+      align-items: end;
+      padding: 2px 12px 14px;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bubble {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      max-width: 168px;
+      margin: 0 0 12px;
+      padding: 7px 12px;
+      border: 1px solid #f1e5d3;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(120,70,20,.1);
+      color: #6b5844;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 10px;
+      height: 10px;
+      border-right: 1px solid #f1e5d3;
+      border-bottom: 1px solid #f1e5d3;
+      background: #fff;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .bubble.pop {
+      animation: bubble .38s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .orb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border-radius: 50%;
+      font-weight: 700;
+      transition: transform .16s,background .16s,box-shadow .16s,color .16s;
+    }
+
+    .orb svg {
+      flex: none;
+    }
+
+    .orb-label {
+      font-size: 9.5px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .orb-main {
+      width: 70px;
+      height: 70px;
+      justify-self: end;
+      background: #e8893a;
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(232,137,58,.45);
+    }
+
+    .orb-main:hover {
+      background: #d97a2c;
+      transform: translateY(-2px) rotate(-5deg);
+    }
+
+    .orb-main:active {
+      transform: scale(.93);
+    }
+
+    .orb-main.on {
+      background: #fff;
+      color: #e8893a;
+      box-shadow: inset 0 0 0 3px #e8893a,0 6px 14px rgba(232,137,58,.22);
+    }
+
+    .orb-side {
+      width: 52px;
+      height: 52px;
+      justify-self: start;
+      background: #fdeedb;
+      color: #8a5320;
+    }
+
+    .orb-side:hover {
+      background: #fbe3c8;
+      transform: translateY(-2px) rotate(5deg);
+    }
+
+    .orb-side:disabled {
+      visibility: hidden;
+    }
+
+    .orb-side.confirm {
+      background: #fdecea;
+      color: #a2452f;
+    }
+
+    /* While picking, the cat holds up a checkpoint flag. */
+    .flag {
+      display: none;
+    }
+
+    .pick .flag {
+      display: block;
+    }
+
+    .pick .pennant {
+      transform-origin: 68px 24px;
+      animation: wave .5s ease-in-out infinite alternate;
+    }
+
+    /* The flag that lands on the box you picked. */
+    .flagdrop {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 36px;
+      height: 44px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .flagdrop svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .flagdrop.go {
+      animation: plant 1.6s ease-out forwards;
+    }
+
+    .flagdrop.go .pennant {
+      transform-origin: 9px 6px;
+      animation: wave .45s ease-in-out infinite alternate;
+    }
+
+    @keyframes bubble {
+      from {
+        opacity: 0;
+        transform: scale(.7);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes wave {
+      from {
+        transform: skewY(-8deg) scaleX(.92);
+      }
+      to {
+        transform: skewY(8deg) scaleX(1.04);
+      }
+    }
+
+    @keyframes plant {
+      0% {
+        opacity: 0;
+        transform: translate(var(--fx),calc(var(--fy) - 70px)) rotate(-25deg);
+      }
+      22% {
+        opacity: 1;
+        transform: translate(var(--fx),var(--fy)) rotate(5deg);
+      }
+      32% {
+        transform: translate(var(--fx),calc(var(--fy) - 9px)) rotate(-3deg);
+      }
+      42% {
+        transform: translate(var(--fx),var(--fy)) rotate(0);
+      }
+      82% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--fx),var(--fy));
+      }
+    }
+
     .mascot {
-      width: 84px;
-      height: 76px;
+      width: 112px;
+      height: 101px;
       flex: none;
       overflow: visible;
     }

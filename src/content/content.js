@@ -11,15 +11,26 @@
     <style>${globalThis.CheckpointStyles}</style>
     <section class="panel" aria-label="Page checkpoints">
       <header>
-        ${CAT_SVG.replace('@@', 'mascot idle')}
-        <div>
-          <h2>Checkpointer</h2>
-          <p class="caption">A little way back.</p>
-        </div>
+        <h2>Checkpointer</h2>
         <button class="icon close" title="Close" aria-label="Close checkpoints">✕</button>
       </header>
-      <div class="actions">
-        <button class="primary" id="pick">＋ Pick a point</button>
+      <div class="stage">
+        <button class="orb orb-side" id="clear" disabled title="Delete every checkpoint on this page">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>
+          </svg>
+          <span class="orb-label">Clear</span>
+        </button>
+        <div class="hero">
+          <p class="bubble caption" role="status">Where shall we leave a checkpoint?</p>
+          ${CAT_SVG.replace('@@', 'mascot idle')}
+        </div>
+        <button class="orb orb-main" id="pick" title="Pick a box on the page to checkpoint">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 21V4M6 4h12l-3 4.5L18 13H6"/>
+          </svg>
+          <span class="orb-label">Pick</span>
+        </button>
       </div>
       <div class="status" role="status" aria-live="polite">
         <span class="spin"></span>
@@ -33,7 +44,6 @@
             <path d="M3 4.5l3 3 3-3"/>
           </svg>
         </button>
-        <button class="clear" id="clear" title="Delete every checkpoint on this page">Delete all</button>
       </div>
       <div class="fold">
         <div class="list"></div>
@@ -44,6 +54,14 @@
       <div class="rwrap">
         ${CAT_SVG.replace('@@', 'rcat search')}
       </div>
+    </div>
+    <div class="flagdrop" aria-hidden="true">
+      <svg viewBox="0 0 36 44">
+        <ellipse cx="9" cy="41" rx="7" ry="2.4" fill="#7a4a1a" opacity=".2"/>
+        <path d="M9 40 V6" stroke="#8a5320" stroke-width="2.6" stroke-linecap="round"/>
+        <path class="pennant" d="M9.5 6 L29 13 L9.5 20 Z" fill="#e8893a"/>
+        <circle cx="9" cy="5" r="2.2" fill="#f2a24f"/>
+      </svg>
     </div>
     <div class="outline"></div>
   `;
@@ -97,7 +115,7 @@
     }
   }
   function render() {
-    $('#clear').hidden = !marks.length;
+    $('#clear').disabled = !marks.length;
     if (!marks.length) resetClear();
     $('.count').textContent = marks.length + ' saved checkpoint' + (marks.length === 1 ? '' : 's');
     const list = $('.list');
@@ -203,12 +221,19 @@
     overlay.style.width = rect.width + 'px';
     overlay.style.height = rect.height + 'px';
   }
-  const IDLE = 'A little way back.';
+  const IDLE = 'Where shall we leave a checkpoint?';
   let catTimer;
   // The mascot shows what is happening: idle, search (reading the page), happy, sad.
+  function say(text) {
+    const bubble = $('.bubble');
+    bubble.textContent = text;
+    bubble.classList.remove('pop');
+    void bubble.offsetWidth;
+    bubble.classList.add('pop');
+  }
   function cat(state, caption, revertAfter = 0) {
     clearTimeout(catTimer);
-    $('.caption').textContent = caption;
+    say(caption);
     if (!roaming) $('.mascot').setAttribute('class', 'mascot ' + state);
     if (revertAfter) catTimer = setTimeout(() => cat('idle', IDLE), revertAfter);
   }
@@ -303,7 +328,8 @@
   function cancelPick() {
     if (!picking) return;
     picking = false;
-    $('#pick').textContent = '＋ Pick a point';
+    $('#pick .orb-label').textContent = 'Pick';
+    $('#pick').classList.remove('on');
     document.removeEventListener('click', pick, true);
     document.removeEventListener('mousemove', hover, true);
     hideOutline();
@@ -327,11 +353,24 @@
     event.stopImmediatePropagation();
     const {clientX, clientY} = event;
     const box = anchors.boxAt(clientX, clientY, event.target);
+    const rect = box.getBoundingClientRect();
     cancelPick();
     status('');
-    save(() => anchors.capture(clientX, clientY, box));
+    save(
+      () => anchors.capture(clientX, clientY, box),
+      () => plantFlag(rect)
+    );
   }
-  async function save(build) {
+  // A little flag drops onto the box that was just picked.
+  function plantFlag(rect) {
+    const flag = $('.flagdrop');
+    flag.classList.remove('go');
+    flag.style.setProperty('--fx', Math.round(Math.max(4, rect.left - 2)) + 'px');
+    flag.style.setProperty('--fy', Math.round(Math.max(4, rect.top - 30)) + 'px');
+    void flag.offsetWidth;
+    flag.classList.add('go');
+  }
+  async function save(build, onSaved) {
     if (busy) return;
     busy = true;
     pageUrl = url();
@@ -345,7 +384,8 @@
       fold(false);
       render();
       status('Saved. Keep going.');
-      cat('happy', 'Saved!', 1800);
+      onSaved?.();
+      cat('happy', 'Got it! I will remember this.', 2200);
     } catch (error) {
       status(error.message);
     } finally {
@@ -405,13 +445,13 @@
       'happy',
       1.12
     );
-    $('.caption').textContent = 'Found it!';
+    say('Found it!');
     roamTimer = setTimeout(roamHome, 2800);
   }
   function search(mark) {
     status('Looking for it…', true);
     roamStart();
-    $('.caption').textContent = 'Searching the page…';
+    say('On it! Sniffing around…');
     job = anchors.seek(mark, {
       ignore: isOwn,
       onStep: ({progress}) => {
@@ -419,7 +459,7 @@
         roamTo(spot.x, spot.y, 'search', 1);
       },
       onWait: () => {
-        $('.caption').textContent = 'Waiting for the page to load…';
+        say('Waiting for the page to load…');
         status('Still loading. Waiting for the passage to show up…', true);
       },
       onFound: range => {
@@ -431,7 +471,7 @@
         rcat.setAttribute('class', 'rcat sad');
         roamer.classList.remove('searching');
         scan.classList.remove('on');
-        $('.caption').textContent = "Couldn't find it.";
+        say("Couldn't find it.");
         roamTimer = setTimeout(roamHome, 3400);
         status('Could not find it. The text may have changed or been removed.');
       },
@@ -478,13 +518,13 @@
   function resetClear() {
     clearTimeout(clearTimer);
     $('#clear').classList.remove('confirm');
-    $('#clear').textContent = 'Delete all';
+    $('#clear .orb-label').textContent = 'Clear';
   }
   $('#clear').addEventListener('click', async () => {
     const button = $('#clear');
     if (!button.classList.contains('confirm')) {
       button.classList.add('confirm');
-      button.textContent = 'Sure?';
+      $('#clear .orb-label').textContent = 'Sure?';
       clearTimer = setTimeout(resetClear, 3000);
       return;
     }
@@ -540,10 +580,10 @@
     }
     stopJob();
     picking = true;
-    $('#pick').textContent = 'Cancel picking';
-    status('Click a passage to mark it. Escape to cancel.');
+    $('#pick .orb-label').textContent = 'Cancel';
+    $('#pick').classList.add('on');
     document.documentElement.style.cursor = 'crosshair';
-    cat('pick', 'Show me where…');
+    cat('pick', 'Point at a box and I will remember it.');
     document.addEventListener('click', pick, true);
     document.addEventListener('mousemove', hover, true);
   });

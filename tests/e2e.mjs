@@ -350,11 +350,11 @@ async function deleteAll() {
   const before = await rows();
   await inPanel(tab, root => root.querySelector('#clear').click());
   const afterFirstClick = await rows();
-  const asked = await inPanel(tab, root => root.querySelector('#clear').textContent);
+  const asked = await inPanel(tab, root => root.querySelector('#clear .orb-label').textContent);
   await inPanel(tab, root => root.querySelector('#clear').click());
   await sleep(300);
   const after = await rows();
-  const hidden = await inPanel(tab, root => root.querySelector('#clear').hidden);
+  const hidden = await inPanel(tab, root => root.querySelector('#clear').disabled);
   const stored = await tab.evaluate(
     () => JSON.parse(localStorage.getItem('cp:' + location.href) || '[]').length
   );

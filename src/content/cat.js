@@ -114,6 +114,11 @@
           <circle cx="23" cy="37" r="4.6" fill="url(#cream)"/>
           <path d="M21 35.5 v2 M23.4 35 v2.4 M25.6 35.6 v2" stroke="#e5bf94" stroke-width="1" stroke-linecap="round"/>
         </g>
+        <g class="flag">
+          <path d="M68 62 V18" stroke="#8a5320" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="pennant" d="M68.5 18 L81 24.5 L68.5 31 Z" fill="#e8893a"/>
+          <circle cx="68" cy="56" r="4.4" fill="url(#cream)"/>
+        </g>
         <g class="fx">
           <path class="sp s1" d="M10 20 l1.6 3.8 3.8 1.6 -3.8 1.6 -1.6 3.8 -1.6 -3.8 -3.8 -1.6 3.8 -1.6Z" fill="#ffd36b"/>
           <path class="sp s2" d="M70 14 l1.3 3 3 1.3 -3 1.3 -1.3 3 -1.3 -3 -3 -1.3 3 -1.3Z" fill="#ffd36b"/>
