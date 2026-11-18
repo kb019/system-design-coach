@@ -1,4 +1,5 @@
 node_modules
+dist
+store
 checkpointer-*/
-*.zip
-*.webp
+package-lock.json

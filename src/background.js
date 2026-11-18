@@ -42,7 +42,12 @@ chrome.commands.onCommand.addListener(async command => {
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
     await chrome.scripting.executeScript({
       target: {tabId: tab.id},
-      files: ['anchors.js', 'cat.js', 'styles.js', 'content.js']
+      files: [
+        'src/content/anchors.js',
+        'src/content/cat.js',
+        'src/content/styles.js',
+        'src/content/content.js'
+      ]
     });
     await chrome.tabs.sendMessage(tab.id, {type: 'checkpoint-toggle'});
   } catch (error) {

@@ -182,8 +182,8 @@ const browser = await puppeteer.launch({
 
 async function openPanel(tab, name) {
   await tab.goto(`${origin}/${name}`, {waitUntil: 'load'});
-  for (const file of ['anchors.js', 'cat.js', 'styles.js', 'content.js']) {
-    await tab.addScriptTag({path: path.join(ROOT, file)});
+  for (const file of ['anchors', 'cat', 'styles', 'content']) {
+    await tab.addScriptTag({path: path.join(ROOT, 'src/content', file + '.js')});
   }
   await tab.evaluate(() => window.__open({type: 'checkpoint-open'}));
   await sleep(200);

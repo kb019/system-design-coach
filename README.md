@@ -105,17 +105,22 @@ It serves a handful of small pages (static, virtualized, infinite scroll, a chat
 messages, text that renders late), saves a checkpoint on each, reloads, and checks that the passage
 comes back to where it was.
 
-| File            | What it does                                         |
-| --------------- | ---------------------------------------------------- |
-| `manifest.json` | Manifest V3 manifest                                 |
-| `background.js` | Service worker: storage and the keyboard shortcut    |
-| `popup.*`       | The toolbar popup                                    |
-| `anchors.js`    | Saving, finding, scrolling and searching. No UI      |
-| `content.js`    | The panel and the cat's behaviour                    |
-| `styles.js`     | The panel's CSS, which lives in a shadow root        |
-| `cat.js`        | The cat drawing                                      |
-| `tests/`        | `background.test.cjs` for Node, `e2e.mjs` for Chrome |
-| `assets/`       | Banner and screenshots for this README               |
+```
+manifest.json           Manifest V3 manifest (must stay at the root)
+src/
+  background.js         Service worker: storage and the keyboard shortcut
+  content/
+    anchors.js          Saving, finding, scrolling and searching. No UI
+    content.js          The panel and the cat's behaviour
+    styles.js           The panel's CSS, which lives in a shadow root
+    cat.js              The cat drawing
+  popup/                The toolbar popup (html, css, js)
+icons/                  Extension icons and the SVG source
+assets/                 Banner and screenshots used in this README
+tests/
+  background.test.cjs   Service worker test (Node)
+  e2e.mjs               Search checks in real Chrome
+```
 
 Pull requests and bug reports are welcome. If a checkpoint fails to come back on a particular site,
 the site and what you saw (wrong spot, "could not find it", nothing happening) is the most useful

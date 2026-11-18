@@ -30,7 +30,7 @@ test('service worker serializes writes, isolates pages, persists rename/delete, 
     commands: {onCommand: {addListener() {}}}
   };
   vm.runInNewContext(
-    fs.readFileSync(require('node:path').join(__dirname, '../background.js'), 'utf8'),
+    fs.readFileSync(require('node:path').join(__dirname, '../src/background.js'), 'utf8'),
     {chrome, URL, console}
   );
   const send = (operation, extra = {}, url = 'https://example.com/chat/one') =>
