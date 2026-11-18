@@ -10,6 +10,10 @@ It's most useful for long conversations and documents, where "I was reading some
 here" isn't much help.
 
 <p align="center">
+  <img src="assets/demo.gif" alt="Picking a point, then the cat finding it again after the page reloads" width="80%">
+</p>
+
+<p align="center">
   <img src="assets/panel.png" alt="The Checkpointer panel with three saved checkpoints" width="49%">
   <img src="assets/searching.png" alt="The cat after finding a saved passage" width="49%">
 </p>
