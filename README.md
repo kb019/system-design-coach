@@ -1,53 +1,122 @@
-# Checkpointer
+<p align="center">
+  <img src="assets/banner.svg" alt="Checkpointer" width="100%">
+</p>
 
-A dependency-free Chrome extension that marks passages in long pages and conversations, then takes you back as content grows.
+Checkpointer is a Chrome extension for long pages. You mark a passage, and later you can jump
+straight back to it, even if the page has grown since, re-rendered itself, or only loads its content
+as you scroll.
 
-## Install
+It's most useful for long conversations and documents, where "I was reading something around
+here" isn't much help.
 
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and choose this folder:
-   `C:\Users\96110\Documents\Projects\personal_projects\checkpointer`
-3. Pin Checkpointer in Chrome's Extensions menu.
-4. Open a conversation or web page, click the extension, then **Open checkpoints**.
+<p align="center">
+  <img src="assets/panel.png" alt="The Checkpointer panel with three saved checkpoints" width="49%">
+  <img src="assets/searching.png" alt="The cat after finding a saved passage" width="49%">
+</p>
 
-Chrome's [official installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) explains loading unpacked extensions.
+There is a cat in the panel. When you go back to a checkpoint and the passage isn't on screen yet,
+it leaves the panel and searches the page for you. It looks happy when it finds the spot and
+a bit sad when it can't. It's there partly for fun, but it also shows you what the extension is doing.
 
-## Use
+## Installing
 
-- **Pick a point**: click a text passage on the page. Escape cancels picking.
-- **Mark here**: save selected text, or the passage near the upper part of your current view.
-- Click a saved checkpoint to return to that passage. A brief highlight shows the destination.
-- Use the pencil to rename (Enter saves; Escape cancels), or × to delete.
-- **Alt+Shift+C** opens/closes the panel. Change conflicting shortcuts at `chrome://extensions/shortcuts`.
-- Reopen the panel after reloading a page. Checkpoints survive browser restarts.
+It isn't on the Chrome Web Store yet, so you load it from source:
 
-## How it stays in place
+1. Download or clone this repository.
+2. Go to `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the repository folder.
+4. Pin Checkpointer from the Extensions menu if you want it handy.
 
-A checkpoint stores a text quote, surrounding text, a stable element/message selector when available, and the desired viewport offset. While the page stays open it also keeps a live text range. On return it resolves the content again and computes its current position, including nested scroll containers. Saved absolute scroll positions are never used to identify content.
+Chrome has a [short guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+on loading unpacked extensions if you get stuck.
 
-If the site's framework replaces message elements, the quote and stable identity allow the passage to be found again. Duplicate quotes use surrounding context; unresolved ties display a message instead of choosing a passage arbitrarily.
+## Using it
 
-## Demo and verification
+Click the extension icon and choose **Open checkpoints**, or press **Alt+Shift+C**. If that shortcut
+clashes with something else, you can change it at `chrome://extensions/shortcuts`.
 
-Open `demo.html` in Chrome. For local files, turn on **Allow access to file URLs** in Checkpointer's extension details. Mark a paragraph, add messages above/below it, or rebuild the message elements, then return to the checkpoint.
+- **Mark here** saves your current text selection. With nothing selected, it saves the passage near
+  the upper part of the screen.
+- **Pick a point** lets you click any passage on the page. The cat tilts its head to watch where
+  you're pointing. Escape cancels.
+- Click a checkpoint in the list to go back to it. The passage gets a short highlight.
+- The pencil renames a checkpoint and the × deletes it.
+- The "saved checkpoints" row collapses and expands the list.
 
-- Open `tests/regression.html` in Chrome for 16 browser checks. This fixture tests anchors and the panel with a mocked Chrome message/storage bridge.
-- Run `node --test tests/background.test.cjs` for the service-worker storage test.
-- Recorded results: `tests/results.txt`.
+The panel has to be opened again after you reload a page, but your checkpoints are kept, including
+across browser restarts.
 
-These checks passed in headless Chrome and Node. Loading the actual extension in Chrome and testing a signed-in ChatGPT conversation have not been verified.
+## How it finds your place
 
-## Data and permissions
+Saving a checkpoint stores a quote of the passage, the text just before and after it, and roughly
+where on the page it was. Going back, it looks for that quote in the page, preferring the match whose
+surroundings agree.
 
-Only `activeTab`, `scripting`, and `storage` are requested. The page script runs when you invoke the extension; there is no blanket access to every website. See Chrome's [activeTab documentation](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab).
+If the passage is on the page, it scrolls there and keeps adjusting for a few seconds, because images
+and late-loading content tend to push things around.
 
-Checkpoints stay in `chrome.storage.local` on this Chrome profile. They include the page URL, a quote of up to 200 characters, up to 64 characters of context on either side, your label, selector, timestamp, and viewport offset. There are no network calls, analytics, accounts, or external dependencies. Deleting the final checkpoint removes that page's stored entry. Uninstalling removes extension storage.
+If it isn't on the page, it's probably hiding in content the site hasn't loaded: older chat
+messages, a virtualized list, an infinite feed, or text that renders after the page "finishes" loading.
+In that case Checkpointer jumps to where the passage used to be and works outward, up and down,
+checking each time the page changes. It only gives up once the page has finished loading and gone
+quiet for a few seconds. Scrolling yourself, pressing Escape, or clicking Stop ends the search at
+any point.
 
-## Current limits
+Saved scroll positions are only used to decide where to start looking. The passage itself is always
+found by its text.
 
-- Text must exist in the loaded DOM. Virtualized or unloaded old messages need to be loaded by the site before they can be found.
-- Heavily edited/deleted passages may not resolve. Identical passages without distinguishing identity/context may be ambiguous.
-- Supports top-level pages and ordinary DOM text; iframe content, closed shadow DOM, canvas, editable fields, and PDF viewers are outside this first version.
-- Chrome internal pages and the Chrome Web Store do not allow injection.
-- Checkpoints are keyed by full URL including query parameters, excluding the fragment. Separate conversation paths get separate lists; hash-only app routes share a list.
-- Maximum 100 checkpoints per page. Chrome's local storage quota still applies across all pages.
+## What it stores
+
+Checkpoints live in `chrome.storage.local`, so they stay on your machine. Each one has the page URL,
+the quote and its surrounding text, your label, a timestamp, and the position hints described
+above. Nothing is sent anywhere and there are no accounts, analytics or network calls.
+
+The extension asks for `activeTab`, `scripting` and `storage`, and nothing runs on a page until
+you open Checkpointer there.
+
+Checkpoints are kept per URL, including the query string but not the `#fragment`, with a limit of
+100 per page.
+
+## Things it can't do
+
+- The passage has to show up in the page's DOM at some point. If a site never loads its old
+  content, there's nothing to find.
+- Passages that have been heavily edited or deleted may not be found.
+- It works on top-level pages and ordinary text. Iframes, closed shadow DOM, canvas, text fields
+  and PDF viewers are out.
+- Chrome doesn't let extensions run on its own pages or the Web Store. For local `file://` pages,
+  turn on "Allow access to file URLs" in the extension's details.
+
+## Development
+
+There's no build step and the extension has no dependencies. The npm packages are only for
+formatting and tests.
+
+```sh
+npm install
+npm run format        # Prettier
+npm test              # the background service worker
+npm run test:e2e      # checks the search in real Chrome, takes a few minutes
+npm run test:e2e:quick
+```
+
+The end-to-end test needs Chrome installed. If it isn't in a standard location, set `CHROME_PATH`.
+It serves a handful of small pages (static, virtualized, infinite scroll, a chat that loads older
+messages, text that renders late), saves a checkpoint on each, reloads, and checks that the passage
+comes back to where it was.
+
+| File            | What it does                                         |
+| --------------- | ---------------------------------------------------- |
+| `manifest.json` | Manifest V3 manifest                                 |
+| `background.js` | Service worker: storage and the keyboard shortcut    |
+| `popup.*`       | The toolbar popup                                    |
+| `anchors.js`    | Saving, finding, scrolling and searching. No UI      |
+| `content.js`    | The panel and the cat's behaviour                    |
+| `styles.js`     | The panel's CSS, which lives in a shadow root        |
+| `cat.js`        | The cat drawing                                      |
+| `tests/`        | `background.test.cjs` for Node, `e2e.mjs` for Chrome |
+| `assets/`       | Banner and screenshots for this README               |
+
+Pull requests and bug reports are welcome. If a checkpoint fails to come back on a particular site,
+the site and what you saw (wrong spot, "could not find it", nothing happening) is the most useful
+thing to include.
