@@ -1,0 +1,17 @@
+{
+  "name": "checkpointer",
+  "version": "1.0.2",
+  "private": true,
+  "description": "Chrome extension that bookmarks passages in long pages and takes you back to them.",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test tests/background.test.cjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:e2e:quick": "node tests/e2e.mjs --quick"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "puppeteer-core": "^25.18.1"
+  }
+}

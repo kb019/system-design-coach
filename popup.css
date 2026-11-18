@@ -9,7 +9,10 @@ body {
   padding: 18px;
   background: #fafaf9;
   color: #111c1a;
-  font: 13px/1.5 system-ui, -apple-system, sans-serif;
+  font:
+    13px/1.5 system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 .brand {
@@ -53,7 +56,10 @@ button {
   background: #1a3d32;
   color: white;
   padding: 11px 14px;
-  font: 600 13px system-ui, -apple-system, sans-serif;
+  font:
+    600 13px system-ui,
+    -apple-system,
+    sans-serif;
   cursor: pointer;
   transition: background 0.12s;
 }

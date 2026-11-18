@@ -1,0 +1,321 @@
+// End-to-end checks for finding a saved passage again after a page reload.
+//
+// Each scenario serves a small fixture page, saves a checkpoint through the real panel,
+// reloads, clicks the checkpoint and verifies the passage lands where it was saved.
+//
+//   npm run test:e2e          every scenario (a few minutes)
+//   npm run test:e2e:quick    skips the slowest ones
+//
+// Needs Chrome. Set CHROME_PATH if it is not in a default location.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const QUICK = process.argv.includes('--quick');
+const TOLERANCE_PX = 8;
+
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium'
+];
+const chromePath = CHROME_CANDIDATES.find(candidate => candidate && fs.existsSync(candidate));
+if (!chromePath) throw new Error('Chrome not found. Set CHROME_PATH.');
+
+// ---- fixtures ----------------------------------------------------------------------------
+
+const filler = 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor ';
+const text = n => `${n} ${filler.repeat(2)}unique marker ${n}`;
+const paragraphs = (count, offset = 0) =>
+  Array.from(
+    {length: count},
+    (_, i) => `<p id="p${offset + i}" style="margin:0 0 24px">${text(offset + i)}</p>`
+  ).join('');
+const page = body =>
+  `<!doctype html><meta charset="utf-8"><body style="margin:0;font:16px/1.5 sans-serif">${body}`;
+
+const FIXTURES = {
+  // Everything is in the DOM from the start.
+  static: page(`<div style="width:600px;margin:auto">${paragraphs(300)}</div>`),
+  huge: page(`<div style="width:600px;margin:auto">${paragraphs(6000)}</div>`),
+
+  // Layout shifts after load, like images arriving.
+  lazyimg: page(`
+    <div id="a" style="height:100px"></div>
+    <div style="width:600px;margin:auto">${paragraphs(200)}</div>
+    <script>
+      setTimeout(() => (a.style.height = '900px'), 600);
+      setTimeout(() => (a.style.height = '1700px'), 1400);
+    </script>`),
+
+  // Only the rows near the scroll position exist in the DOM.
+  virtual: page(`
+    <div id="sc" style="height:100vh;overflow:auto;position:relative">
+      <div id="sp" style="height:${400 * 100}px;position:relative"></div>
+    </div>
+    <script>
+      const sc = document.getElementById('sc'), sp = document.getElementById('sp');
+      let last = '';
+      function draw() {
+        const top = sc.scrollTop, height = sc.clientHeight;
+        const from = Math.max(0, Math.floor((top - height) / 100));
+        const to = Math.min(399, Math.ceil((top + 2 * height) / 100));
+        if (from + '-' + to === last) return;
+        last = from + '-' + to;
+        sp.replaceChildren();
+        for (let i = from; i <= to; i++) {
+          const row = document.createElement('p');
+          row.id = 'p' + i;
+          row.style.cssText = 'position:absolute;margin:0;height:100px;left:100px;width:600px;top:' + i * 100 + 'px';
+          row.textContent = i + ' ${filler.repeat(2)}unique marker ' + i;
+          sp.append(row);
+        }
+      }
+      sc.addEventListener('scroll', () => setTimeout(draw, 40));
+      draw();
+    </script>`),
+
+  // A chat that starts at the bottom and prepends older messages as you scroll up.
+  chat: page(`
+    <div id="sc" style="height:100vh;overflow:auto"><div id="in" style="width:600px;margin:auto"></div></div>
+    <script>
+      const sc = document.getElementById('sc'), box = document.getElementById('in');
+      const message = i => {
+        const p = document.createElement('p');
+        p.id = 'p' + i;
+        p.style.cssText = 'margin:0 0 24px;min-height:80px';
+        p.textContent = i + ' ${filler.repeat(2)}unique marker ' + i;
+        return p;
+      };
+      let oldest = 80, loading = false;
+      for (let i = 80; i < 100; i++) box.append(message(i));
+      sc.scrollTop = sc.scrollHeight;
+      sc.addEventListener('scroll', () => {
+        if (sc.scrollTop >= 300 || oldest === 0 || loading) return;
+        loading = true;
+        setTimeout(() => {
+          const before = sc.scrollHeight, batch = document.createDocumentFragment();
+          for (let i = Math.max(0, oldest - 20); i < oldest; i++) batch.append(message(i));
+          oldest = Math.max(0, oldest - 20);
+          box.prepend(batch);
+          sc.scrollTop += sc.scrollHeight - before;
+          loading = false;
+        }, 300);
+      });
+    </script>`),
+
+  // Infinite scroll: more items are appended near the bottom.
+  feed: page(`
+    <div id="in" style="width:600px;margin:auto"></div>
+    <script>
+      let n = 0;
+      const box = document.getElementById('in');
+      function more() {
+        if (n >= 3000) return;
+        const batch = document.createDocumentFragment();
+        for (let i = 0; i < 30; i++, n++) {
+          const p = document.createElement('p');
+          p.id = 'p' + n;
+          p.style.cssText = 'margin:0 0 24px;min-height:80px';
+          p.textContent = n + ' ${filler.repeat(2)}unique marker ' + n;
+          batch.append(p);
+        }
+        box.append(batch);
+      }
+      more(); more();
+      addEventListener('scroll', () => {
+        if (innerHeight + scrollY > document.documentElement.scrollHeight - 600) setTimeout(more, 150);
+      });
+    </script>`),
+
+  // The text only renders a few seconds after the load event, like a hydrating app.
+  late: page(`
+    <div id="app" style="width:600px;margin:auto"></div>
+    <script>
+      const app = document.getElementById('app');
+      const render = (from, count) => Array.from({length: count}, (_, i) =>
+        '<p id="p' + (from + i) + '" style="margin:0 0 24px">' + (from + i) + ' ${filler.repeat(2)}unique marker ' + (from + i) + '</p>').join('');
+      setTimeout(() => (app.innerHTML = render(0, 60)), 2500);
+      setTimeout(() => app.insertAdjacentHTML('beforeend', render(60, 60)), 4500);
+    </script>`)
+};
+
+const server = http.createServer((request, response) => {
+  const body = FIXTURES[request.url.slice(1).split('?')[0]];
+  if (!body) return void response.writeHead(404).end();
+  response.setHeader('content-type', 'text/html');
+  response.end(body);
+});
+await new Promise(resolve => server.listen(0, resolve));
+const origin = `http://localhost:${server.address().port}`;
+
+// ---- harness -----------------------------------------------------------------------------
+
+// A minimal stand-in for the extension's message/storage bridge, backed by localStorage.
+function installChromeStub() {
+  window.chrome = {
+    runtime: {
+      onMessage: {addListener: listener => (window.__open = listener)},
+      async sendMessage(message) {
+        const key = 'cp:' + message.url;
+        let marks = JSON.parse(localStorage.getItem(key) || '[]');
+        if (message.operation === 'add') marks.push(message.mark);
+        if (message.operation === 'delete') marks = marks.filter(mark => mark.id !== message.id);
+        localStorage.setItem(key, JSON.stringify(marks));
+        return {marks};
+      }
+    }
+  };
+}
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const browser = await puppeteer.launch({
+  executablePath: chromePath,
+  headless: true,
+  protocolTimeout: 90000
+});
+
+async function openPanel(tab, name) {
+  await tab.goto(`${origin}/${name}`, {waitUntil: 'load'});
+  for (const file of ['anchors.js', 'cat.js', 'styles.js', 'content.js']) {
+    await tab.addScriptTag({path: path.join(ROOT, file)});
+  }
+  await tab.evaluate(() => window.__open({type: 'checkpoint-open'}));
+  await sleep(200);
+}
+const inPanel = (tab, fn) =>
+  tab.evaluate(`(() => (${fn})(document.querySelector('[data-checkpointer-root]').shadowRoot))()`);
+const message = tab => inPanel(tab, root => root.querySelector('.msg').textContent);
+const savedMark = tab =>
+  tab.evaluate(() => JSON.parse(localStorage.getItem('cp:' + location.href))[0]);
+const passageTop = (tab, mark) =>
+  tab.evaluate(saved => {
+    const range = CheckpointAnchors.resolve(saved, null);
+    return range ? range.getBoundingClientRect().top : null;
+  }, mark);
+
+async function waitForMessage(tab, pattern, seconds = 60) {
+  for (let i = 0; i < seconds * 10; i++) {
+    await sleep(100);
+    if (pattern.test(await message(tab))) return true;
+  }
+  return false;
+}
+
+const results = [];
+
+/** Save a checkpoint after `prepare`, reload, click it, and check where the passage ends up. */
+async function scenario(label, name, prepare, {via = 'current', slow = false} = {}) {
+  if (QUICK && slow) return console.log(`SKIP ${label} (slow)`);
+  const tab = await browser.newPage();
+  await tab.setViewport({width: 1200, height: 800});
+  await tab.evaluateOnNewDocument(installChromeStub);
+  await tab.goto(`${origin}/${name}`);
+  await tab.evaluate(() => localStorage.clear());
+  await openPanel(tab, name);
+  await tab.evaluate(prepare);
+  await sleep(500);
+  if (via === 'current') await inPanel(tab, root => root.querySelector('#current').click());
+  else {
+    await inPanel(tab, root => root.querySelector('#pick').click());
+    await tab.mouse.click(600, 300);
+  }
+  await sleep(300);
+  const mark = await savedMark(tab);
+  const expected = mark.pos.top;
+
+  await openPanel(tab, name);
+  const started = Date.now();
+  await inPanel(tab, root => root.querySelector('.jump').click());
+  const landed = await waitForMessage(tab, /^Back at/);
+  const elapsed = Date.now() - started;
+  await sleep(1800);
+  const actual = await passageTop(tab, mark);
+  const ok = landed && actual !== null && Math.abs(actual - expected) < TOLERANCE_PX;
+  results.push(ok);
+  console.log(
+    `${ok ? 'PASS' : 'FAIL'} ${label}`.padEnd(34),
+    `expected ${Math.round(expected)}px, got ${actual === null ? 'n/a' : Math.round(actual)}px,`,
+    `${elapsed} ms`
+  );
+  await tab.close();
+}
+
+/** A checkpoint whose text is gone should end with a clear message, not hang. */
+async function missingPassage() {
+  const tab = await browser.newPage();
+  await tab.setViewport({width: 1200, height: 800});
+  await tab.evaluateOnNewDocument(installChromeStub);
+  await tab.goto(`${origin}/static`);
+  await tab.evaluate(() => localStorage.clear());
+  await openPanel(tab, 'static');
+  await inPanel(tab, root => root.querySelector('#current').click());
+  await sleep(300);
+  await tab.evaluate(() => {
+    const key = 'cp:' + location.href;
+    const marks = JSON.parse(localStorage.getItem(key));
+    marks[0].quote = 'this passage is not on the page at all';
+    localStorage.setItem(key, JSON.stringify(marks));
+  });
+  await openPanel(tab, 'static');
+  const started = Date.now();
+  await inPanel(tab, root => root.querySelector('.jump').click());
+  const gaveUp = await waitForMessage(tab, /^Could not find/, 30);
+  const elapsed = Date.now() - started;
+  results.push(gaveUp);
+  console.log(`${gaveUp ? 'PASS' : 'FAIL'} missing passage`.padEnd(34), `${elapsed} ms`);
+  await tab.close();
+}
+
+// ---- scenarios ---------------------------------------------------------------------------
+
+const scrollWindowTo = y => `window.scrollTo(0, ${y})`;
+const scrollBox = y => `document.getElementById('sc').scrollTop = ${y}`;
+
+await scenario('static page, Mark here', 'static', scrollWindowTo(150 * 72));
+await scenario('static page, Pick', 'static', scrollWindowTo(150 * 72), {via: 'pick'});
+await scenario('layout shifts after load', 'lazyimg', scrollWindowTo(6000));
+await scenario('virtualized list', 'virtual', scrollBox(25000));
+await scenario('chat, recent message', 'chat', scrollBox(600));
+await scenario(
+  'chat, older history to load',
+  'chat',
+  `(async () => {
+    const sc = document.getElementById('sc');
+    for (let i = 0; i < 6; i++) { sc.scrollTop = 0; await new Promise(r => setTimeout(r, 500)); }
+    sc.scrollTop = sc.scrollHeight * 0.2;
+  })()`
+);
+await scenario(
+  'text rendered after load',
+  'late',
+  `(async () => {
+    await new Promise(r => setTimeout(r, 5000));
+    document.getElementById('p90').scrollIntoView({block: 'center'});
+  })()`
+);
+await scenario('6000 paragraphs', 'huge', scrollWindowTo(4000 * 72), {slow: true});
+await scenario(
+  'infinite feed',
+  'feed',
+  `(async () => {
+    for (let i = 0; i < 60; i++) {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise(r => setTimeout(r, 200));
+    }
+    window.scrollTo(0, 1500 * 104);
+  })()`,
+  {slow: true}
+);
+await missingPassage();
+
+await browser.close();
+server.close();
+const failed = results.filter(ok => !ok).length;
+console.log(failed ? `\n${failed} of ${results.length} failed` : `\nAll ${results.length} passed`);
+process.exit(failed ? 1 : 0);

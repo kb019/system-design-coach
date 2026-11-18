@@ -3,11 +3,7 @@
   "name": "Checkpointer",
   "version": "1.0.2",
   "description": "Bookmark any passage on any page and jump back to it instantly — even as the page grows.",
-  "permissions": [
-    "activeTab",
-    "scripting",
-    "storage"
-  ],
+  "permissions": ["activeTab", "scripting", "storage"],
   "background": {
     "service_worker": "background.js"
   },

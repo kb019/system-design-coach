@@ -1,94 +1,143 @@
 (() => {
   if (globalThis.CheckpointAnchors) return;
-  const excluded = 'script,style,noscript,textarea,input,select,[contenteditable="true"],[data-checkpointer-root],[hidden],[aria-hidden="true"]';
+  const excluded =
+    'script,style,noscript,textarea,input,select,[contenteditable="true"],[data-checkpointer-root],[hidden],[aria-hidden="true"]';
   const scrollY_ = /(auto|scroll|overlay)/;
-  const clamp = (value,low,high) => Math.max(low,Math.min(high,value));
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
   // ---- Text index: whitespace-collapsed page text, mapped back to DOM nodes per text node ----
   // One record per text node (not per character) keeps this fast on very long pages.
-  let cache = null, watcher = null;
+  let cache = null,
+    watcher = null;
   const isSpace = char => /\s/.test(char);
-  function rawOffset(data,collapsed) {
+  function rawOffset(data, collapsed) {
     let count = 0;
     for (let i = 0; i < data.length; i++) {
-      if (isSpace(data[i]) && i > 0 && isSpace(data[i-1])) continue;
+      if (isSpace(data[i]) && i > 0 && isSpace(data[i - 1])) continue;
       if (count === collapsed) return i;
       count++;
     }
-    return Math.max(0,data.length-1);
+    return Math.max(0, data.length - 1);
   }
-  function collapsedBefore(data,offset) {
+  function collapsedBefore(data, offset) {
     let count = 0;
     for (let i = 0; i < offset && i < data.length; i++) {
-      if (isSpace(data[i]) && i > 0 && isSpace(data[i-1])) continue;
+      if (isSpace(data[i]) && i > 0 && isSpace(data[i - 1])) continue;
       count++;
     }
     return count;
   }
   function build(root) {
-    const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node) {
-      return !node.parentElement || node.parentElement.closest(excluded) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
-    }});
-    const nodes = [], parts = [], map = new Map(); let length = 0, endsSpace = true, node;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        return !node.parentElement || node.parentElement.closest(excluded)
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [],
+      parts = [],
+      map = new Map();
+    let length = 0,
+      endsSpace = true,
+      node;
     while ((node = walker.nextNode())) {
-      let chunk = node.data.replace(/\s+/g,' '), lead = 0;
-      if (endsSpace && chunk[0] === ' ') { chunk = chunk.slice(1); lead = 1; }
+      let chunk = node.data.replace(/\s+/g, ' '),
+        lead = 0;
+      if (endsSpace && chunk[0] === ' ') {
+        chunk = chunk.slice(1);
+        lead = 1;
+      }
       if (!chunk) continue;
-      const record = {node,start:length,length:chunk.length,lead};
-      nodes.push(record); map.set(node,record); parts.push(chunk);
-      length += chunk.length; endsSpace = chunk.endsWith(' ');
+      const record = {node, start: length, length: chunk.length, lead};
+      nodes.push(record);
+      map.set(node, record);
+      parts.push(chunk);
+      length += chunk.length;
+      endsSpace = chunk.endsWith(' ');
     }
-    return {text:parts.join(''),nodes,map};
+    return {text: parts.join(''), nodes, map};
   }
   // The page index is reused until the DOM changes.
   function index(root = document.body) {
     if (root !== document.body) return build(root);
     if (!watcher) {
-      watcher = new MutationObserver(() => { cache = null; });
-      watcher.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+      watcher = new MutationObserver(() => {
+        cache = null;
+      });
+      watcher.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        characterData: true
+      });
     }
     if (watcher.takeRecords().length) cache = null;
     return cache || (cache = build(document.body));
   }
-  function recordAt(data,i) {
-    let low = 0, high = data.nodes.length-1;
-    while (low < high) { const mid = (low+high+1) >> 1; if (data.nodes[mid].start <= i) low = mid; else high = mid-1; }
+  function recordAt(data, i) {
+    let low = 0,
+      high = data.nodes.length - 1;
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (data.nodes[mid].start <= i) low = mid;
+      else high = mid - 1;
+    }
     return data.nodes[low];
   }
-  function domPoint(data,i) {
-    const record = recordAt(data,i);
-    return {node:record.node,offset:rawOffset(record.node.data,i-record.start+record.lead)};
+  function domPoint(data, i) {
+    const record = recordAt(data, i);
+    return {node: record.node, offset: rawOffset(record.node.data, i - record.start + record.lead)};
   }
-  function makeRange(data,start,length) {
-    if (!data.nodes.length || start < 0 || length < 1 || start+length > data.text.length) return null;
-    const first = domPoint(data,start), last = domPoint(data,start+length-1);
-    const range = document.createRange(); range.setStart(first.node,first.offset); range.setEnd(last.node,last.offset+1); return range;
+  function makeRange(data, start, length) {
+    if (!data.nodes.length || start < 0 || length < 1 || start + length > data.text.length)
+      return null;
+    const first = domPoint(data, start),
+      last = domPoint(data, start + length - 1);
+    const range = document.createRange();
+    range.setStart(first.node, first.offset);
+    range.setEnd(last.node, last.offset + 1);
+    return range;
   }
-  function find(text,query) {
-    const hits = []; let from = 0;
-    for (;;) { const at = text.indexOf(query,from); if (at < 0) return hits; hits.push(at); from = at+1; }
+  function find(text, query) {
+    const hits = [];
+    let from = 0;
+    for (;;) {
+      const at = text.indexOf(query, from);
+      if (at < 0) return hits;
+      hits.push(at);
+      from = at + 1;
+    }
   }
   // First indexed character at or after a DOM point.
-  function positionAt(data,node,offset) {
+  function positionAt(data, node, offset) {
     const record = node.nodeType === 3 ? data.map.get(node) : null;
     if (record) {
-      const at = record.start + collapsedBefore(node.data,offset) - record.lead;
-      return Math.max(record.start,at) < data.text.length ? Math.max(record.start,at) : -1;
+      const at = record.start + collapsedBefore(node.data, offset) - record.lead;
+      return Math.max(record.start, at) < data.text.length ? Math.max(record.start, at) : -1;
     }
     const probe = document.createRange();
-    try { probe.setStart(node,offset); } catch { return -1; }
+    try {
+      probe.setStart(node, offset);
+    } catch {
+      return -1;
+    }
     probe.collapse(true);
-    let low = 0, high = data.nodes.length;
-    while (low < high) { const mid = (low+high) >> 1; if (probe.comparePoint(data.nodes[mid].node,0) < 0) low = mid+1; else high = mid; }
+    let low = 0,
+      high = data.nodes.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (probe.comparePoint(data.nodes[mid].node, 0) < 0) low = mid + 1;
+      else high = mid;
+    }
     return low < data.nodes.length ? data.nodes[low].start : -1;
   }
-  function caretAt(x,y) {
+  function caretAt(x, y) {
     if (document.caretPositionFromPoint) {
-      const caret = document.caretPositionFromPoint(x,y);
-      if (caret) return {node:caret.offsetNode,offset:caret.offset};
+      const caret = document.caretPositionFromPoint(x, y);
+      if (caret) return {node: caret.offsetNode, offset: caret.offset};
     }
-    const range = document.caretRangeFromPoint?.(x,y);
-    return range ? {node:range.startContainer,offset:range.startOffset} : null;
+    const range = document.caretRangeFromPoint?.(x, y);
+    return range ? {node: range.startContainer, offset: range.startOffset} : null;
   }
   function rectTop(range) {
     const rect = range.getBoundingClientRect();
@@ -96,26 +145,33 @@
     return (range.startContainer.parentElement || document.body).getBoundingClientRect().top;
   }
   function boxOf(record) {
-    const probe = document.createRange(); probe.selectNodeContents(record.node);
-    const box = probe.getBoundingClientRect(); return box.height ? box : null;
+    const probe = document.createRange();
+    probe.selectNodeContents(record.node);
+    const box = probe.getBoundingClientRect();
+    return box.height ? box : null;
   }
   // First on-screen character whose line ends below `y`. Bisect by position, then scan forward.
-  function visibleStart(data,y) {
+  function visibleStart(data, y) {
     const nodes = data.nodes;
-    let low = 0, high = nodes.length-1;
+    let low = 0,
+      high = nodes.length - 1;
     while (low < high) {
-      const mid = (low+high) >> 1, box = boxOf(nodes[mid]);
-      if (box && box.bottom > y) high = mid; else low = mid+1;
+      const mid = (low + high) >> 1,
+        box = boxOf(nodes[mid]);
+      if (box && box.bottom > y) high = mid;
+      else low = mid + 1;
     }
-    for (let i = Math.max(0,low-8); i < nodes.length; i++) {
+    for (let i = Math.max(0, low - 8); i < nodes.length; i++) {
       const box = boxOf(nodes[i]);
       if (!box) continue;
       if (box.top >= innerHeight) break;
       if (box.bottom > y) {
-        let first = nodes[i].start, last = first+nodes[i].length-1;
+        let first = nodes[i].start,
+          last = first + nodes[i].length - 1;
         while (first < last) {
-          const mid = (first+last) >> 1;
-          if (makeRange(data,mid,1).getBoundingClientRect().bottom > y) last = mid; else first = mid+1;
+          const mid = (first + last) >> 1;
+          if (makeRange(data, mid, 1).getBoundingClientRect().bottom > y) last = mid;
+          else first = mid + 1;
         }
         return first;
       }
@@ -124,192 +180,329 @@
   }
   // Cheap test before a full search: a whitespace-free word of the quote must be in the page text.
   function mayContain(mark) {
-    const token = (mark.quote.match(/\S+/g) || []).reduce((best,word) => word.length > best.length ? word : best,'');
+    const token = (mark.quote.match(/\S+/g) || []).reduce(
+      (best, word) => (word.length > best.length ? word : best),
+      ''
+    );
     return !token || document.body.textContent.includes(token);
   }
 
   // ---- Scrolling model: one main scroller (window or an inner element) per page ----
   function mainScroller() {
     const root = document.scrollingElement || document.documentElement;
-    let best = null, bestRange = root.scrollHeight - innerHeight;
+    let best = null,
+      bestRange = root.scrollHeight - innerHeight;
     for (const el of document.body.querySelectorAll('*')) {
       const range = el.scrollHeight - el.clientHeight;
-      if (range > bestRange && el.clientHeight >= innerHeight*0.4 && scrollY_.test(getComputedStyle(el).overflowY)) { best = el; bestRange = range; }
+      if (
+        range > bestRange &&
+        el.clientHeight >= innerHeight * 0.4 &&
+        scrollY_.test(getComputedStyle(el).overflowY)
+      ) {
+        best = el;
+        bestRange = range;
+      }
     }
-    return {el:best};
+    return {el: best};
   }
   function metrics(scroller) {
-    if (scroller.el) return {y:scroller.el.scrollTop,total:scroller.el.scrollHeight,view:scroller.el.clientHeight};
+    if (scroller.el)
+      return {
+        y: scroller.el.scrollTop,
+        total: scroller.el.scrollHeight,
+        view: scroller.el.clientHeight
+      };
     const root = document.scrollingElement || document.documentElement;
-    return {y:root.scrollTop,total:root.scrollHeight,view:innerHeight};
+    return {y: root.scrollTop, total: root.scrollHeight, view: innerHeight};
   }
-  function scrollTo(scroller,top) {
-    if (scroller.el) scroller.el.scrollTo({top,behavior:'instant'}); else window.scrollTo({top,behavior:'instant'});
+  function scrollTo(scroller, top) {
+    if (scroller.el) scroller.el.scrollTo({top, behavior: 'instant'});
+    else window.scrollTo({top, behavior: 'instant'});
   }
   function scrollParents(element) {
     const parents = [];
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
       if (parent === document.body || parent === document.documentElement) continue;
-      if (parent.scrollHeight > parent.clientHeight+1 && scrollY_.test(getComputedStyle(parent).overflowY)) parents.push(parent);
+      if (
+        parent.scrollHeight > parent.clientHeight + 1 &&
+        scrollY_.test(getComputedStyle(parent).overflowY)
+      )
+        parents.push(parent);
     }
     return parents;
   }
   // Where the passage sits in the scroller, so a later search can start next to it.
   function position(range) {
-    const scroller = mainScroller(), top = rectTop(range), now = metrics(scroller);
+    const scroller = mainScroller(),
+      top = rectTop(range),
+      now = metrics(scroller);
     const base = scroller.el ? scroller.el.getBoundingClientRect().top : 0;
     const y = now.y + top - base;
-    return {y,total:now.total,ratio:y/Math.max(1,now.total),top:clamp(top,24,Math.max(24,innerHeight-80))};
+    return {
+      y,
+      total: now.total,
+      ratio: y / Math.max(1, now.total),
+      top: clamp(top, 24, Math.max(24, innerHeight - 80))
+    };
   }
 
   // ---- Capture and resolve ----
-  function capture(x,y,selection) {
+  function capture(x, y, selection) {
     const data = index();
     let start = -1;
-    if (selection && !selection.collapsed) start = positionAt(data,selection.startContainer,selection.startOffset);
+    if (selection && !selection.collapsed)
+      start = positionAt(data, selection.startContainer, selection.startOffset);
     else {
-      const caret = caretAt(x,y);
-      const at = caret ? positionAt(data,caret.node,caret.offset) : -1;
-      if (at >= 0 && Math.abs(makeRange(data,at,1).getBoundingClientRect().top - y) < 160) start = at;
+      const caret = caretAt(x, y);
+      const at = caret ? positionAt(data, caret.node, caret.offset) : -1;
+      if (at >= 0 && Math.abs(makeRange(data, at, 1).getBoundingClientRect().top - y) < 160)
+        start = at;
     }
-    if (start < 0) start = visibleStart(data,y);
+    if (start < 0) start = visibleStart(data, y);
     if (start < 0) throw new Error('Choose a passage with text.');
     // Begin at a word boundary so the label reads naturally.
     let back = start;
-    while (back > 0 && data.text[back-1] !== ' ' && start-back < 24) back--;
-    if (back === 0 || data.text[back-1] === ' ') start = back;
+    while (back > 0 && data.text[back - 1] !== ' ' && start - back < 24) back--;
+    if (back === 0 || data.text[back - 1] === ' ') start = back;
     // Grow the quote until it is unique on the page (or hits the cap).
-    let length = Math.min(160,data.text.length-start);
-    while (length < 320 && start+length < data.text.length && find(data.text,data.text.slice(start,start+length)).length > 1) length = Math.min(length+80,data.text.length-start);
-    const quote = data.text.slice(start,start+length).trimEnd();
-    const range = makeRange(data,start,quote.length);
-    const end = start+quote.length;
-    return {range,mark:{
-      id:crypto.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2),label:quote.slice(0,80),quote,
-      prefix:data.text.slice(Math.max(0,start-48),start),suffix:data.text.slice(end,end+48),
-      createdAt:Date.now(),pos:position(range)
-    }};
+    let length = Math.min(160, data.text.length - start);
+    while (
+      length < 320 &&
+      start + length < data.text.length &&
+      find(data.text, data.text.slice(start, start + length)).length > 1
+    )
+      length = Math.min(length + 80, data.text.length - start);
+    const quote = data.text.slice(start, start + length).trimEnd();
+    const range = makeRange(data, start, quote.length);
+    const end = start + quote.length;
+    return {
+      range,
+      mark: {
+        id: crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2),
+        label: quote.slice(0, 80),
+        quote,
+        prefix: data.text.slice(Math.max(0, start - 48), start),
+        suffix: data.text.slice(end, end + 48),
+        createdAt: Date.now(),
+        pos: position(range)
+      }
+    };
   }
-  function overlap(a,b,fromEnd) {
+  function overlap(a, b, fromEnd) {
     let n = 0;
-    while (n < a.length && n < b.length && (fromEnd ? a[a.length-1-n] === b[b.length-1-n] : a[n] === b[n])) n++;
+    while (
+      n < a.length &&
+      n < b.length &&
+      (fromEnd ? a[a.length - 1 - n] === b[b.length - 1 - n] : a[n] === b[n])
+    )
+      n++;
     return n;
   }
-  function resolve(mark,live) {
-    if (live?.startContainer.isConnected && live.toString().replace(/\s+/g,' ').trim() === mark.quote) return live;
+  function resolve(mark, live) {
+    if (
+      live?.startContainer.isConnected &&
+      live.toString().replace(/\s+/g, ' ').trim() === mark.quote
+    )
+      return live;
     const data = index();
-    let query = mark.quote, hits = find(data.text,query), exact = hits.length > 0;
+    let query = mark.quote,
+      hits = find(data.text, query),
+      exact = hits.length > 0;
     // Text edited after the quote's start: fall back to its opening words.
-    if (!exact && query.length > 50) { query = query.slice(0,50); hits = find(data.text,query); }
+    if (!exact && query.length > 50) {
+      query = query.slice(0, 50);
+      hits = find(data.text, query);
+    }
     if (!hits.length) return null;
-    let best = hits[0], bestScore = -1;
+    let best = hits[0],
+      bestScore = -1;
     for (const at of hits) {
-      const score = overlap(mark.prefix || '',data.text.slice(Math.max(0,at-(mark.prefix||'').length),at),true)
-        + overlap(mark.suffix || '',data.text.slice(at+query.length),false);
-      if (score > bestScore) { best = at; bestScore = score; }
+      const score =
+        overlap(
+          mark.prefix || '',
+          data.text.slice(Math.max(0, at - (mark.prefix || '').length), at),
+          true
+        ) + overlap(mark.suffix || '', data.text.slice(at + query.length), false);
+      if (score > bestScore) {
+        best = at;
+        bestScore = score;
+      }
     }
     // A partial match is only trusted when it is unambiguous.
     if (!exact && hits.length > 1) return null;
-    return makeRange(data,best,query.length);
+    return makeRange(data, best, query.length);
   }
 
   // ---- Moving the page ----
   // Put the passage at `target` px from the top of the viewport; returns the remaining error.
-  function align(range,target) {
+  function align(range, target) {
     const element = range.startContainer.parentElement;
     if (!element) return 0;
     for (const parent of scrollParents(element)) {
       const bounds = parent.getBoundingClientRect();
-      parent.scrollTop += rectTop(range) - clamp(target,bounds.top+24,bounds.bottom-60);
+      parent.scrollTop += rectTop(range) - clamp(target, bounds.top + 24, bounds.bottom - 60);
     }
-    window.scrollBy({top:rectTop(range)-target,behavior:'instant'});
-    return rectTop(range)-target;
+    window.scrollBy({top: rectTop(range) - target, behavior: 'instant'});
+    return rectTop(range) - target;
   }
-  function watchUser(ignore,callback) {
-    const names = ['wheel','touchstart','keydown','mousedown'];
-    const handler = event => { if (!ignore?.(event)) callback(); };
-    names.forEach(name => addEventListener(name,handler,{capture:true,passive:true}));
-    return () => names.forEach(name => removeEventListener(name,handler,true));
+  function watchUser(ignore, callback) {
+    const names = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    const handler = event => {
+      if (!ignore?.(event)) callback();
+    };
+    names.forEach(name => addEventListener(name, handler, {capture: true, passive: true}));
+    return () => names.forEach(name => removeEventListener(name, handler, true));
   }
   // Keep the passage in place while images and lazy content settle. Any user input ends it.
-  function hold(get,target,options = {}) {
-    let finished = false, calm = 0, ticks = 0, first = true, lastError = null, off = () => {};
-    const timer = setInterval(run,100);
+  function hold(get, target, options = {}) {
+    let finished = false,
+      calm = 0,
+      ticks = 0,
+      first = true,
+      lastError = null,
+      off = () => {};
+    const timer = setInterval(run, 100);
     function finish() {
       if (finished) return;
-      finished = true; clearInterval(timer); off(); options.onDone?.();
+      finished = true;
+      clearInterval(timer);
+      off();
+      options.onDone?.();
     }
     function run() {
       if (finished) return;
       const range = get();
       if (range) {
-        if (first) { first = false; range.startContainer.parentElement?.scrollIntoView({block:'center',behavior:'instant'}); }
-        const error = align(range,target);
+        if (first) {
+          first = false;
+          range.startContainer.parentElement?.scrollIntoView({
+            block: 'center',
+            behavior: 'instant'
+          });
+        }
+        const error = align(range, target);
         options.onTick?.(range);
-        calm = Math.abs(error) <= 3 || error === lastError ? calm+1 : 0;
+        calm = Math.abs(error) <= 3 || error === lastError ? calm + 1 : 0;
         lastError = error;
       } else calm = 0;
       if (calm >= 6 || ++ticks >= 50) finish();
     }
-    off = watchUser(options.ignore,finish);
+    off = watchUser(options.ignore, finish);
     run();
-    return {cancel:finish};
+    return {cancel: finish};
   }
   // Find a passage that is not on the page yet (lazy or virtualized content).
   // Jump to where it was saved, then fan out up and down, checking whenever the DOM changes.
-  function seek(mark,options = {}) {
+  function seek(mark, options = {}) {
     const began = Date.now();
-    let stopped = false, dirty = true, quiet = 0, wait = 0, rescan = 0, steps = 0, up = 0, down = 0;
-    let atTop = false, atBottom = false, lastMax = -1, scroller = mainScroller();
-    const observer = new MutationObserver(() => { dirty = true; });
-    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+    let stopped = false,
+      dirty = true,
+      quiet = 0,
+      wait = 0,
+      rescan = 0,
+      steps = 0,
+      up = 0,
+      down = 0;
+    let atTop = false,
+      atBottom = false,
+      waited = false,
+      lastMax = -1,
+      scroller = mainScroller();
+    let changes = 0;
+    const observer = new MutationObserver(() => {
+      dirty = true;
+      changes++;
+    });
+    observer.observe(document.body, {childList: true, subtree: true, characterData: true});
     let off = () => {};
-    const timer = setInterval(tick,50);
+    const timer = setInterval(tick, 50);
     function stop() {
       if (stopped) return;
-      stopped = true; clearInterval(timer); observer.disconnect(); off();
+      stopped = true;
+      clearInterval(timer);
+      observer.disconnect();
+      off();
     }
     function center(now) {
       const pos = mark.pos;
-      if (!pos) return now.y + now.view/2;
-      return Math.abs(now.total-pos.total) <= pos.total*0.15 ? pos.y : pos.ratio*now.total;
+      if (!pos) return now.y + now.view / 2;
+      return Math.abs(now.total - pos.total) <= pos.total * 0.15 ? pos.y : pos.ratio * now.total;
     }
     function tick() {
       if (stopped) return;
-      if (dirty) {
-        dirty = false; quiet = 0;
-        const range = mayContain(mark) ? resolve(mark,null) : null;
-        if (range) { stop(); options.onFound?.(range); return; }
-        quiet = 4; // new content arrived but not the passage: keep moving without waiting
-      } else quiet++;
-      if (Date.now()-began > 45000 || (atTop && atBottom && quiet >= 16 && document.readyState === 'complete')) { stop(); options.onGiveUp?.(); return; }
+      const changed = dirty;
+      let check = changed;
+      if (changed) {
+        dirty = false;
+        quiet = 0;
+      } else if (++quiet % 20 === 0) check = true; // re-check about once a second regardless
+      if (check) {
+        const range = mayContain(mark) ? resolve(mark, null) : null;
+        if (range) {
+          stop();
+          options.onFound?.(range);
+          return;
+        }
+        if (changed) quiet = 4; // new content arrived but not the passage: keep moving without waiting
+      }
+      // A page that never changes while we scroll has nothing more to reveal.
+      if (steps >= 6 && changes === 0) {
+        atTop = true;
+        atBottom = true;
+      }
+      // Only give up once the page has really settled: loaded, quiet for a few seconds, and searched for a while.
+      const settled =
+        document.readyState === 'complete' && quiet >= 60 && Date.now() - began >= 5000;
+      if (Date.now() - began > 60000 || (atTop && atBottom && settled)) {
+        stop();
+        options.onGiveUp?.();
+        return;
+      }
+      if (atTop && atBottom && !waited) {
+        waited = true;
+        options.onWait?.();
+      }
       if (++rescan % 100 === 0) scroller = mainScroller();
       // After each scroll give the page a moment to render or fetch before moving on.
-      if (quiet < 4 && wait > 0) { wait--; return; }
-      const now = metrics(scroller), max = Math.max(0,now.total-now.view), step = now.view*0.9;
+      if (quiet < 4 && wait > 0) {
+        wait--;
+        return;
+      }
+      const now = metrics(scroller),
+        max = Math.max(0, now.total - now.view),
+        step = now.view * 0.9;
       // New content (infinite scroll below, history loaded above) reopens the ends for another pass.
-      if (max > lastMax+10) { atBottom = false; atTop = false; }
+      if (max > lastMax + 10) {
+        atBottom = false;
+        atTop = false;
+      }
       lastMax = max;
       if (atTop && atBottom) return;
-      const base = clamp(center(now)-now.view/2,0,max);
+      const base = clamp(center(now) - now.view / 2, 0, max);
       // The passage sits past everything loaded so far (infinite scroll): ride the bottom as it grows.
-      const beyond = center(now)-now.view/2 > max && !(atBottom && quiet >= 16);
+      const beyond = center(now) - now.view / 2 > max && !(atBottom && quiet >= 16);
       let top = base;
-      if (beyond) { steps++; top = max; }
-      else if (steps++ > 0) {
+      if (beyond) {
+        steps++;
+        top = max;
+      } else if (steps++ > 0) {
         const goDown = !atBottom && (atTop || steps % 2 === 1);
-        top = goDown ? base+(++down)*step : base-(++up)*step;
+        top = goDown ? base + ++down * step : base - ++up * step;
       }
-      top = clamp(top,0,max);
+      top = clamp(top, 0, max);
       if (top >= max) atBottom = true;
       if (top <= 0) atTop = true;
-      options.onStep?.({progress:max ? top/max : 0,direction:top >= now.y ? 1 : -1});
-      scrollTo(scroller,top);
-      quiet = 0; wait = 20;
+      options.onStep?.({progress: max ? top / max : 0, direction: top >= now.y ? 1 : -1});
+      scrollTo(scroller, top);
+      quiet = 0;
+      wait = 20;
     }
-    off = watchUser(options.ignore,() => { stop(); options.onCancel?.(); });
+    off = watchUser(options.ignore, () => {
+      stop();
+      options.onCancel?.();
+    });
     tick();
-    return {cancel:stop};
+    return {cancel: stop};
   }
-  globalThis.CheckpointAnchors = {index,capture,resolve,hold,seek};
+  globalThis.CheckpointAnchors = {index, capture, resolve, hold, seek};
 })();
