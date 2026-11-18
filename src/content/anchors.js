@@ -247,19 +247,46 @@
   }
 
   // ---- Capture and resolve ----
-  function capture(x, y) {
+  // The kinds of element treated as one "box" of text when picking.
+  const BOXES = 'p,li,pre,h1,h2,h3,h4,h5,h6,blockquote,article';
+  // The box to pick for a pointer at (x, y) over `target`: the enclosing box or, when the pointer
+  // is in a gap between boxes, the nearest text box, so a click never grabs a whole container.
+  function boxAt(x, y, target) {
+    const direct = target.closest?.(BOXES);
+    if (direct) return direct;
+    const caret = caretAt(x, y);
+    const node = caret && (caret.node.nodeType === 3 ? caret.node.parentElement : caret.node);
+    const near = node?.closest?.(BOXES);
+    if (near) {
+      const rect = near.getBoundingClientRect();
+      if (y >= rect.top - 80 && y <= rect.bottom + 80) return near;
+    }
+    return target;
+  }
+  // Save a checkpoint at the start of `element`'s text (the box the user picked). Without an
+  // element, fall back to the text under the point (x, y).
+  function capture(x, y, element) {
     const data = index();
     let start = -1;
-    const caret = caretAt(x, y);
-    const at = caret ? positionAt(data, caret.node, caret.offset) : -1;
-    if (at >= 0 && Math.abs(makeRange(data, at, 1).getBoundingClientRect().top - y) < 160)
-      start = at;
+    if (element) {
+      const at = positionAt(data, element, 0);
+      if (at >= 0 && element.contains(recordAt(data, at).node)) start = at;
+    }
+    const fromBox = start >= 0;
+    if (start < 0) {
+      const caret = caretAt(x, y);
+      const at = caret ? positionAt(data, caret.node, caret.offset) : -1;
+      if (at >= 0 && Math.abs(makeRange(data, at, 1).getBoundingClientRect().top - y) < 160)
+        start = at;
+    }
     if (start < 0) start = visibleStart(data, y);
     if (start < 0) throw new Error('Choose a passage with text.');
-    // Begin at a word boundary so the label reads naturally.
-    let back = start;
-    while (back > 0 && data.text[back - 1] !== ' ' && start - back < 24) back--;
-    if (back === 0 || data.text[back - 1] === ' ') start = back;
+    // Outside a picked box, begin at a word boundary so the label reads naturally.
+    if (!fromBox) {
+      let back = start;
+      while (back > 0 && data.text[back - 1] !== ' ' && start - back < 24) back--;
+      if (back === 0 || data.text[back - 1] === ' ') start = back;
+    }
     // Grow the quote until it is unique on the page (or hits the cap).
     let length = Math.min(160, data.text.length - start);
     while (
@@ -500,5 +527,5 @@
     tick();
     return {cancel: stop};
   }
-  globalThis.CheckpointAnchors = {index, capture, resolve, hold, seek};
+  globalThis.CheckpointAnchors = {index, capture, resolve, hold, seek, boxAt, BOXES};
 })();

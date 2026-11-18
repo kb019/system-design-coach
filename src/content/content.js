@@ -305,21 +305,26 @@
     document.documentElement.style.cursor = '';
     if (!roaming && $('.mascot').classList.contains('pick')) cat('idle', IDLE);
   }
+  // The box under the pointer: the highlight while picking, and what gets saved on click.
+  // The box a saved passage sits in, so going back highlights the same box that was picked.
+  function boxRect(range) {
+    const element = range.startContainer.parentElement;
+    return (element?.closest(anchors.BOXES) || element || range).getBoundingClientRect();
+  }
   function hover(event) {
     lookAt(event.clientX, event.clientY);
     if (isOwn(event)) return;
-    const target =
-      event.target.closest?.('p,li,pre,h1,h2,h3,h4,h5,h6,blockquote,article') || event.target;
-    paint(target.getBoundingClientRect());
+    paint(anchors.boxAt(event.clientX, event.clientY, event.target).getBoundingClientRect());
   }
   function pick(event) {
     if (isOwn(event)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const {clientX, clientY} = event;
+    const box = anchors.boxAt(clientX, clientY, event.target);
     cancelPick();
     status('');
-    save(() => anchors.capture(clientX, clientY));
+    save(() => anchors.capture(clientX, clientY, box));
   }
   async function save(build) {
     if (busy) return;
@@ -377,7 +382,7 @@
       {
         ignore: isOwn,
         onTick: current => {
-          if (Date.now() < flashUntil) paint(current.getBoundingClientRect());
+          if (Date.now() < flashUntil) paint(boxRect(current));
           else hideOutline();
         },
         onDone: () => {
@@ -388,7 +393,7 @@
     );
     // The cat runs to the passage and celebrates beside it, then heads back to the panel.
     roamStart();
-    const box = range.getBoundingClientRect();
+    const box = boxRect(range);
     roamTo(
       clamp(box.left - ROAM_W - 16, 6, innerWidth - ROAM_W - 6),
       clamp(box.top - ROAM_H * 0.55, 6, innerHeight - ROAM_H - 6),

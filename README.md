@@ -34,9 +34,10 @@ on loading unpacked extensions if you get stuck.
 Click the extension icon and choose **Open checkpoints**, or press **Alt+Shift+C**. If that shortcut
 clashes with something else, you can change it at `chrome://extensions/shortcuts`.
 
-- **Pick a point** lets you click any passage on the page, and that's where the checkpoint goes. The
-  cat tilts its head to watch where you're pointing. Escape cancels.
-- Click a checkpoint in the list to go back to it. The passage gets a short highlight.
+- **Pick a point** highlights the paragraph, list item or other box under your pointer as you move.
+  Click to save that box as a checkpoint. The cat tilts its head to watch where you're pointing.
+  Escape cancels.
+- Click a checkpoint in the list to go back to it. The same box gets a short highlight.
 - The pencil renames a checkpoint and the × deletes it.
 - The "saved checkpoints" row collapses and expands the list.
 

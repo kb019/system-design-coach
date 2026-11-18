@@ -5,6 +5,7 @@
 //
 //   npm run test:e2e          every scenario (a few minutes)
 //   npm run test:e2e:quick    skips the slowest ones
+//   node tests/e2e.mjs --only=chat    runs just the scenarios whose name contains "chat"
 //
 // Needs Chrome. Set CHROME_PATH if it is not in a default location.
 import fs from 'node:fs';
@@ -14,6 +15,7 @@ import puppeteer from 'puppeteer-core';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const QUICK = process.argv.includes('--quick');
+const ONLY = process.argv.find(arg => arg.startsWith('--only='))?.slice('--only='.length);
 const TOLERANCE_PX = 8;
 
 const CHROME_CANDIDATES = [
@@ -193,6 +195,13 @@ const inPanel = (tab, fn) =>
 const message = tab => inPanel(tab, root => root.querySelector('.msg').textContent);
 const savedMark = tab =>
   tab.evaluate(() => JSON.parse(localStorage.getItem('cp:' + location.href))[0]);
+// The checkpoint should start at the beginning of the box that was clicked, not at the pointer.
+const startsAtPickedBox = (tab, mark) =>
+  tab.evaluate(saved => {
+    const box = document.elementFromPoint(600, 300)?.closest('p');
+    if (!box) return true;
+    return saved.quote.startsWith(box.textContent.replace(/\s+/g, ' ').trim().slice(0, 25));
+  }, mark);
 const passageTop = (tab, mark) =>
   tab.evaluate(saved => {
     const range = CheckpointAnchors.resolve(saved, null);
@@ -211,6 +220,7 @@ const results = [];
 
 /** Save a checkpoint after `prepare`, reload, click it, and check where the passage ends up. */
 async function scenario(label, name, prepare, {slow = false} = {}) {
+  if (ONLY && !label.includes(ONLY)) return;
   if (QUICK && slow) return console.log(`SKIP ${label} (slow)`);
   const tab = await browser.newPage();
   await tab.setViewport({width: 1200, height: 800});
@@ -225,6 +235,7 @@ async function scenario(label, name, prepare, {slow = false} = {}) {
   await sleep(300);
   const mark = await savedMark(tab);
   const expected = mark.pos.top;
+  const startsAtBox = await startsAtPickedBox(tab, mark);
 
   await openPanel(tab, name);
   const started = Date.now();
@@ -233,7 +244,7 @@ async function scenario(label, name, prepare, {slow = false} = {}) {
   const elapsed = Date.now() - started;
   await sleep(1800);
   const actual = await passageTop(tab, mark);
-  const ok = landed && actual !== null && Math.abs(actual - expected) < TOLERANCE_PX;
+  const ok = startsAtBox && landed && actual !== null && Math.abs(actual - expected) < TOLERANCE_PX;
   results.push(ok);
   console.log(
     `${ok ? 'PASS' : 'FAIL'} ${label}`.padEnd(34),
@@ -245,6 +256,7 @@ async function scenario(label, name, prepare, {slow = false} = {}) {
 
 /** A checkpoint whose text is gone should end with a clear message, not hang. */
 async function missingPassage() {
+  if (ONLY && !'missing passage'.includes(ONLY)) return;
   const tab = await browser.newPage();
   await tab.setViewport({width: 1200, height: 800});
   await tab.evaluateOnNewDocument(installChromeStub);
@@ -267,6 +279,54 @@ async function missingPassage() {
   const elapsed = Date.now() - started;
   results.push(gaveUp);
   console.log(`${gaveUp ? 'PASS' : 'FAIL'} missing passage`.padEnd(34), `${elapsed} ms`);
+  await tab.close();
+}
+
+/** Picking highlights the box under the pointer and saves that box, not the spot that was clicked. */
+async function pickedBox() {
+  if (ONLY && !'picked box'.includes(ONLY)) return;
+  const tab = await browser.newPage();
+  await tab.setViewport({width: 1200, height: 800});
+  await tab.evaluateOnNewDocument(installChromeStub);
+  await tab.goto(`${origin}/static`);
+  await tab.evaluate(() => localStorage.clear());
+  await openPanel(tab, 'static');
+  await tab.evaluate(() => document.getElementById('p150').scrollIntoView({block: 'center'}));
+  await sleep(300);
+  const box = await tab.evaluate(() => {
+    const rect = document.getElementById('p150').getBoundingClientRect();
+    return {left: rect.left, top: rect.top, width: rect.width, height: rect.height};
+  });
+  await inPanel(tab, root => root.querySelector('#pick').click());
+  // Point at the middle of the paragraph, well away from its first characters.
+  const x = box.left + box.width * 0.7;
+  const y = box.top + box.height * 0.75;
+  await tab.mouse.move(x, y);
+  await sleep(200);
+  const outline = await inPanel(tab, root => {
+    const style = root.querySelector('.outline').style;
+    return {
+      left: parseFloat(style.left),
+      top: parseFloat(style.top),
+      width: parseFloat(style.width)
+    };
+  });
+  await tab.mouse.click(x, y);
+  await sleep(300);
+  const mark = await savedMark(tab);
+  const highlighted =
+    Math.abs(outline.left - box.left) < 2 &&
+    Math.abs(outline.top - box.top) < 2 &&
+    Math.abs(outline.width - box.width) < 2;
+  const paragraphStart = await tab.evaluate(() =>
+    document.getElementById('p150').textContent.replace(/\s+/g, ' ').trim().slice(0, 25)
+  );
+  const ok = highlighted && mark.quote.startsWith(paragraphStart);
+  results.push(ok);
+  console.log(
+    `${ok ? 'PASS' : 'FAIL'} picked box`.padEnd(34),
+    `highlight matches box: ${highlighted}, saved from box start: ${mark.quote.startsWith(paragraphStart)}`
+  );
   await tab.close();
 }
 
@@ -309,6 +369,7 @@ await scenario(
   })()`,
   {slow: true}
 );
+await pickedBox();
 await missingPassage();
 
 await browser.close();
