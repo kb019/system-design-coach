@@ -13,11 +13,6 @@ here" isn't much help.
   <img src="assets/demo.gif" alt="Picking a point, then the cat finding it again after the page reloads" width="80%">
 </p>
 
-<p align="center">
-  <img src="assets/panel.png" alt="The Checkpointer panel with three saved checkpoints" width="49%">
-  <img src="assets/searching.png" alt="The cat after finding a saved passage" width="49%">
-</p>
-
 There is a cat in the panel. When you go back to a checkpoint and the passage isn't on screen yet,
 it leaves the panel and searches the page for you. It looks happy when it finds the spot and
 a bit sad when it can't. It's there partly for fun, but it also shows you what the extension is doing.
@@ -118,7 +113,7 @@ src/
     cat.js              The cat drawing
   popup/                The toolbar popup (html, css, js)
 icons/                  Extension icons and the SVG source
-assets/                 Banner and screenshots used in this README
+Banner and demo GIF used in this README
 tests/
   background.test.cjs   Service worker test (Node)
   e2e.mjs               Search checks in real Chrome
