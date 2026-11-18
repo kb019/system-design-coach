@@ -22,6 +22,15 @@
       box-shadow: 0 12px 34px rgba(120,70,20,.18),0 1px 4px rgba(0,0,0,.06);
       font: 13px/1.5 system-ui,sans-serif;
       overflow: hidden;
+      transform-origin: top right;
+      transition: opacity .22s ease,transform .32s cubic-bezier(.34,1.4,.64,1);
+    }
+
+    /* Opening starts from this state and springs out of it; closing eases back into it. */
+    .panel.closed {
+      opacity: 0;
+      transform: translateY(-10px) scale(.92);
+      transition: opacity .16s ease,transform .18s ease;
     }
 
     header {

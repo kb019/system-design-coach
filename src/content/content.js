@@ -47,6 +47,8 @@
   const $ = selector => shadow.querySelector(selector);
   const isOwn = event => event.composedPath().includes(host);
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  const panel = $('.panel');
+  let hideTimer;
   let opened = false,
     picking = false,
     marks = [],
@@ -422,7 +424,14 @@
       navigationVersion++;
     }
     opened = true;
-    host.style.display = 'block';
+    clearTimeout(hideTimer);
+    if (host.style.display !== 'block') {
+      // Start from the closed look, then let the transition play.
+      host.style.display = 'block';
+      panel.classList.add('closed');
+      void panel.offsetWidth;
+    }
+    panel.classList.remove('closed');
     pageUrl = url();
     status('');
     reload();
@@ -432,7 +441,9 @@
     cancelPick();
     hideOutline();
     opened = false;
-    host.style.display = 'none';
+    panel.classList.add('closed');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => (host.style.display = 'none'), 200);
   }
   function fold(collapsed) {
     $('.panel').classList.toggle('folded', collapsed);
