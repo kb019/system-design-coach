@@ -1,2 +1,9 @@
 node_modules/
 .chrome-test-profile/
+
+# Release builds and unpacked copies
+*.zip
+checkpointer-*/
+
+# Store listing images
+*.webp

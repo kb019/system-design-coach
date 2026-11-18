@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Checkpointer",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Bookmark any passage on any page and jump back to it instantly — even as the page grows.",
   "permissions": [
     "activeTab",
