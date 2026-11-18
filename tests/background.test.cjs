@@ -57,8 +57,11 @@ test('service worker serializes writes, isolates pages, persists rename/delete, 
     assert.ok((await send('add', {mark: {id: 'n' + i, quote: 'text'}})).marks);
   assert.ok((await send('add', {mark: {id: 'over', quote: 'limit'}})).error);
   assert.equal((await send('list')).marks.length, 100);
-  await Promise.all((await send('list')).marks.map(mark => send('delete', {id: mark.id})));
+  // Clearing removes every checkpoint on that page, and only that page.
+  await send('add', {mark: {id: 'other', quote: 'elsewhere'}}, 'https://example.com/chat/two');
+  assert.equal((await send('clear')).marks.length, 0);
   assert.equal(data['page:https://example.com/chat/one'], undefined);
+  assert.equal((await send('list', {}, 'https://example.com/chat/two')).marks.length, 1);
   // The page a message belongs to is the sender's tab URL; a URL claimed in the message is ignored.
   const spoofed = await new Promise(resolve =>
     listener(

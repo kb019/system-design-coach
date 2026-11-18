@@ -26,12 +26,15 @@
         <span class="msg"></span>
         <button class="stop" id="stop">Stop</button>
       </div>
-      <button class="meta" id="fold" aria-expanded="true" title="Collapse or expand the list">
-        <span class="count"></span>
-        <svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 4.5l3 3 3-3"/>
-        </svg>
-      </button>
+      <div class="metabar">
+        <button class="meta" id="fold" aria-expanded="true" title="Collapse or expand the list">
+          <span class="count"></span>
+          <svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4.5l3 3 3-3"/>
+          </svg>
+        </button>
+        <button class="clear" id="clear" title="Delete every checkpoint on this page">Delete all</button>
+      </div>
       <div class="fold">
         <div class="list"></div>
       </div>
@@ -94,6 +97,8 @@
     }
   }
   function render() {
+    $('#clear').hidden = !marks.length;
+    if (!marks.length) resetClear();
     $('.count').textContent = marks.length + ' saved checkpoint' + (marks.length === 1 ? '' : 's');
     const list = $('.list');
     list.replaceChildren();
@@ -468,6 +473,31 @@
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => (host.style.display = 'none'), 200);
   }
+  // Deleting everything takes two clicks: the first turns the button into "Sure?" for a few seconds.
+  let clearTimer;
+  function resetClear() {
+    clearTimeout(clearTimer);
+    $('#clear').classList.remove('confirm');
+    $('#clear').textContent = 'Delete all';
+  }
+  $('#clear').addEventListener('click', async () => {
+    const button = $('#clear');
+    if (!button.classList.contains('confirm')) {
+      button.classList.add('confirm');
+      button.textContent = 'Sure?';
+      clearTimer = setTimeout(resetClear, 3000);
+      return;
+    }
+    resetClear();
+    try {
+      marks = await store('clear');
+      live.clear();
+      render();
+      status('All checkpoints deleted.');
+    } catch (error) {
+      status(error.message);
+    }
+  });
   function fold(collapsed) {
     $('.panel').classList.toggle('folded', collapsed);
     $('#fold').setAttribute('aria-expanded', String(!collapsed));

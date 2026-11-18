@@ -22,6 +22,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
         marks.push(mark);
       } else if (message.operation === 'delete')
         marks = marks.filter(mark => mark.id !== message.id);
+      else if (message.operation === 'clear') marks = [];
       else if (message.operation === 'rename')
         marks = marks.map(mark =>
           mark.id === message.id ? {...mark, label: String(message.label).slice(0, 100)} : mark

@@ -38,7 +38,8 @@ clashes with something else, you can change it at `chrome://extensions/shortcuts
   Click to save that box as a checkpoint. The cat tilts its head to watch where you're pointing.
   Escape cancels.
 - Click a checkpoint in the list to go back to it. The same box gets a short highlight.
-- The pencil renames a checkpoint and the × deletes it.
+- The pencil renames a checkpoint and the × deletes it. **Delete all** clears every checkpoint on
+  the page, after a second click to confirm.
 - The "saved checkpoints" row collapses and expands the list.
 
 The panel has to be opened again after you reload a page, but your checkpoints are kept, including

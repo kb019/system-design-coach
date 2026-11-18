@@ -115,11 +115,17 @@
 
 
 
-    .meta {
+    .metabar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 100%;
+      padding-right: 12px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       background: none;
       text-align: left;
       color: #b3a291;
@@ -133,6 +139,32 @@
 
     .meta:hover {
       color: #8a5320;
+    }
+
+    .clear {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: none;
+      color: #b3a291;
+      font-size: 10px;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+      font-weight: 600;
+      transition: background .12s,color .12s;
+    }
+
+    .clear[hidden] {
+      display: none;
+    }
+
+    .clear:hover {
+      background: #fdeedb;
+      color: #8a5320;
+    }
+
+    .clear.confirm {
+      background: #fdecea;
+      color: #a2452f;
     }
 
     .chev {

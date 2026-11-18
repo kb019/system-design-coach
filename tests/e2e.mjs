@@ -168,6 +168,7 @@ function installChromeStub() {
         let marks = JSON.parse(localStorage.getItem(key) || '[]');
         if (message.operation === 'add') marks.push(message.mark);
         if (message.operation === 'delete') marks = marks.filter(mark => mark.id !== message.id);
+        if (message.operation === 'clear') marks = [];
         localStorage.setItem(key, JSON.stringify(marks));
         return {marks};
       }
@@ -330,6 +331,48 @@ async function pickedBox() {
   await tab.close();
 }
 
+/** "Delete all" asks for a second click and then removes every checkpoint on the page. */
+async function deleteAll() {
+  if (ONLY && !'delete all'.includes(ONLY)) return;
+  const tab = await browser.newPage();
+  await tab.setViewport({width: 1200, height: 800});
+  await tab.evaluateOnNewDocument(installChromeStub);
+  await tab.goto(`${origin}/static`);
+  await tab.evaluate(() => localStorage.clear());
+  await openPanel(tab, 'static');
+  for (const y of [1000, 3000, 5000]) {
+    await tab.evaluate(top => window.scrollTo(0, top), y);
+    await inPanel(tab, root => root.querySelector('#pick').click());
+    await tab.mouse.click(600, 300);
+    await sleep(300);
+  }
+  const rows = () => inPanel(tab, root => root.querySelectorAll('.mark').length);
+  const before = await rows();
+  await inPanel(tab, root => root.querySelector('#clear').click());
+  const afterFirstClick = await rows();
+  const asked = await inPanel(tab, root => root.querySelector('#clear').textContent);
+  await inPanel(tab, root => root.querySelector('#clear').click());
+  await sleep(300);
+  const after = await rows();
+  const hidden = await inPanel(tab, root => root.querySelector('#clear').hidden);
+  const stored = await tab.evaluate(
+    () => JSON.parse(localStorage.getItem('cp:' + location.href) || '[]').length
+  );
+  const ok =
+    before === 3 &&
+    afterFirstClick === 3 &&
+    asked === 'Sure?' &&
+    after === 0 &&
+    hidden &&
+    stored === 0;
+  results.push(ok);
+  console.log(
+    `${ok ? 'PASS' : 'FAIL'} delete all`.padEnd(34),
+    `rows ${before} -> ${afterFirstClick} after one click ("${asked}") -> ${after} after two, stored ${stored}`
+  );
+  await tab.close();
+}
+
 // ---- scenarios ---------------------------------------------------------------------------
 
 const scrollWindowTo = y => `window.scrollTo(0, ${y})`;
@@ -370,6 +413,7 @@ await scenario(
   {slow: true}
 );
 await pickedBox();
+await deleteAll();
 await missingPassage();
 
 await browser.close();
