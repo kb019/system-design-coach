@@ -5,8 +5,10 @@
 - Branding now follows the redesigned panel: the cream, orange and brown palette and the flag
   glyph from the Pick button. The popup, toolbar icons and manifest description were restyled to
   match, and the popup tagline is now "Your place, remembered."
+- Colour themes: Marmalade (the default look), Matcha, Ocean, Lavender, Rose and a dark Midnight
+  theme. Pick one with the palette button in the panel or the dots in the popup; the choice is
+  remembered across pages.
 - The demo GIF shows the cat scanning a page that draws its messages late.
-- The search also waits for messages just off screen to be drawn before it moves on.
 
 ## 1.0.2
 

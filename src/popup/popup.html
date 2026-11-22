@@ -13,7 +13,7 @@
           width="22"
           height="22"
           fill="none"
-          stroke="#fffbf5"
+          style="stroke: var(--on-accent)"
           stroke-width="2.4"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -29,7 +29,11 @@
     </div>
     <button id="open">Open checkpoints <span class="arrow">↗</span></button>
     <div class="footer-meta"><kbd>Alt+Shift+C</kbd> · Saved on this device</div>
+    <div class="themes" role="group" aria-label="Theme" id="themes">
+      <span class="themes-label">Theme</span>
+    </div>
     <p id="error" role="status"></p>
+    <script src="../content/panel/themes.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

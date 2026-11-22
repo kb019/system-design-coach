@@ -30,10 +30,10 @@
           <rect x="15" y="15" width="40" height="3" rx="1.5" fill="#e6d9c6"/>
           <rect x="15" y="22" width="46" height="3" rx="1.5" fill="#e6d9c6"/>
           <rect x="15" y="29" width="30" height="3" rx="1.5" fill="#e6d9c6"/>
-          <rect class="scan" x="11" y="5.5" width="58" height="8" rx="4" fill="#f2a24f" opacity=".28"/>
+          <rect class="scan" x="11" y="5.5" width="58" height="8" rx="4" style="fill:var(--accent)" opacity=".28"/>
           <g class="lens">
-            <circle cx="14" cy="17" r="6" fill="rgba(255,255,255,.55)" stroke="#8a5320" stroke-width="2"/>
-            <path d="M18.5 21.5 L24 27" stroke="#8a5320" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="14" cy="17" r="6" fill="rgba(255,255,255,.55)" style="stroke:var(--accent-dark)" stroke-width="2"/>
+            <path d="M18.5 21.5 L24 27" style="stroke:var(--accent-dark)" stroke-width="2.6" stroke-linecap="round"/>
           </g>
         </g>
         <ellipse class="ground" cx="40" cy="70.5" rx="22" ry="2.6" fill="#7a4a1a" opacity=".13"/>
@@ -108,15 +108,15 @@
         <g class="glass">
           <path class="armline" d="M27 55 Q18 47 23 38" fill="none" stroke="url(#fur)" stroke-width="8.5" stroke-linecap="round"/>
           <path d="M27 55 Q18 47 23 38" fill="none" stroke="#c9772c" stroke-width="8.5" stroke-linecap="round" stroke-dasharray="2.5 6" opacity=".35"/>
-          <circle cx="9" cy="22" r="8.5" fill="rgba(255,255,255,.55)" stroke="#8a5320" stroke-width="2.4"/>
+          <circle cx="9" cy="22" r="8.5" fill="rgba(255,255,255,.55)" style="stroke:var(--accent-dark)" stroke-width="2.4"/>
           <path d="M5 18 q2 -3 5 -3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
-          <path d="M15.5 28.5 L23 37" stroke="#8a5320" stroke-width="3" stroke-linecap="round"/>
+          <path d="M15.5 28.5 L23 37" style="stroke:var(--accent-dark)" stroke-width="3" stroke-linecap="round"/>
           <circle cx="23" cy="37" r="4.6" fill="url(#cream)"/>
           <path d="M21 35.5 v2 M23.4 35 v2.4 M25.6 35.6 v2" stroke="#e5bf94" stroke-width="1" stroke-linecap="round"/>
         </g>
         <g class="flag">
-          <path d="M68 62 V18" stroke="#8a5320" stroke-width="2.4" stroke-linecap="round"/>
-          <path class="pennant" d="M68.5 18 L81 24.5 L68.5 31 Z" fill="#e8893a"/>
+          <path d="M68 62 V18" style="stroke:var(--accent-dark)" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="pennant" d="M68.5 18 L81 24.5 L68.5 31 Z" style="fill:var(--accent)"/>
           <circle cx="68" cy="56" r="4.4" fill="url(#cream)"/>
         </g>
         <g class="fx">

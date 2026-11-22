@@ -3,23 +3,23 @@
   // Panel styles live inside a shadow root so the host page's CSS cannot touch them.
   globalThis.CheckpointStyles = `
     :host {
-      color-scheme: light;
-    }
+          }
 
     * {
       box-sizing: border-box;
     }
 
     .panel {
+      position: relative;
       width: min(320px,calc(100vw - 32px));
       max-height: calc(100vh - 110px);
       display: flex;
       flex-direction: column;
-      background: #fffbf5;
-      color: #2b2118;
-      border: 1px solid #f1e5d3;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 24px;
-      box-shadow: 0 12px 34px rgba(120,70,20,.18),0 1px 4px rgba(0,0,0,.06);
+      box-shadow: 0 12px 34px rgba(var(--shadow-rgb),.18),0 1px 4px rgba(0,0,0,.06);
       font: 13px/1.5 system-ui,sans-serif;
       overflow: hidden;
       transform-origin: top right;
@@ -51,8 +51,46 @@
     }
 
 
-    .close {
+    .actions {
+      display: flex;
+      align-items: center;
       flex: none;
+    }
+
+    .themes {
+      display: none;
+      position: absolute;
+      top: 46px;
+      right: 12px;
+      z-index: 2;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      box-shadow: 0 6px 18px rgba(var(--shadow-rgb),.18);
+    }
+
+    .themes.open {
+      display: flex;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px var(--border);
+      transition: transform .12s,box-shadow .12s;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+    }
+
+    .swatch[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px var(--accent);
     }
 
     button {
@@ -62,13 +100,13 @@
     }
 
     button:focus-visible {
-      outline: 2px solid #e8893a;
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
     .icon {
       background: transparent;
-      color: #b3a291;
+      color: var(--muted);
       padding: 5px;
       border-radius: 50%;
       font-size: 15px;
@@ -77,8 +115,8 @@
     }
 
     .icon:hover {
-      background: #fdeedb;
-      color: #8a5320;
+      background: var(--tint);
+      color: var(--accent-dark);
     }
 
 
@@ -99,17 +137,17 @@
       gap: 6px;
       background: none;
       text-align: left;
-      color: #b3a291;
+      color: var(--muted);
       padding: 4px 18px 2px;
       font-size: 10px;
       letter-spacing: .7px;
-      color: #b3a291;
+      color: var(--muted);
       text-transform: uppercase;
       font-weight: 600;
     }
 
     .meta:hover {
-      color: #8a5320;
+      color: var(--accent-dark);
     }
 
 
@@ -141,7 +179,7 @@
       overflow: auto;
       min-height: 0;
       scrollbar-width: thin;
-      scrollbar-color: #ecd5b5 transparent;
+      scrollbar-color: var(--scroll) transparent;
       transition: opacity .2s ease,padding .28s ease;
     }
 
@@ -160,7 +198,7 @@
     }
 
     .mark:hover {
-      background: #fff3e4;
+      background: var(--tint2);
     }
 
     .jump {
@@ -179,8 +217,8 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: #fdeedb;
-      color: #b86a24;
+      background: var(--tint);
+      color: var(--accent-text);
       font-size: 10px;
       font-weight: 700;
       display: grid;
@@ -204,7 +242,7 @@
     .date {
       display: block;
       font-size: 10px;
-      color: #b3a291;
+      color: var(--muted);
       margin-top: 2px;
     }
 
@@ -221,7 +259,7 @@
     .empty {
       padding: 14px 16px 22px;
       text-align: center;
-      color: #9a8b7a;
+      color: var(--muted2);
       font-size: 12px;
     }
 
@@ -229,7 +267,7 @@
       display: block;
       font-size: 13px;
       font-weight: 700;
-      color: #5a3d22;
+      color: var(--strong);
       margin-bottom: 4px;
     }
 
@@ -240,9 +278,9 @@
       margin: 0 14px 10px;
       padding: 8px 12px;
       border-radius: 14px;
-      background: #fff3e4;
+      background: var(--tint2);
       font-size: 11px;
-      color: #8a5320;
+      color: var(--accent-dark);
       overflow-wrap: anywhere;
     }
 
@@ -260,17 +298,17 @@
       width: 12px;
       height: 12px;
       flex: none;
-      border: 2px solid #f3d9b8;
-      border-top-color: #e8893a;
+      border: 2px solid var(--spin);
+      border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin .8s linear infinite;
     }
 
     .stop {
       display: none;
-      background: #fff;
-      color: #a2452f;
-      border: 1px solid #efc9bd;
+      background: var(--surface);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
       border-radius: 999px;
       padding: 3px 11px;
       font-size: 11px;
@@ -278,7 +316,7 @@
     }
 
     .stop:hover {
-      background: #fdf0ec;
+      background: var(--danger-hover);
     }
 
     .busy .spin,
@@ -289,8 +327,8 @@
     .outline {
       position: fixed;
       pointer-events: none;
-      border: 2px solid #e8893a;
-      background: rgba(232,137,58,.1);
+      border: 2px solid var(--accent);
+      background: rgba(var(--accent-rgb),.1);
       border-radius: 6px;
       display: none;
     }
@@ -298,17 +336,17 @@
     .rename {
       width: 100%;
       padding: 6px 10px;
-      border: 1px solid #efd3b3;
+      border: 1px solid var(--field-border);
       border-radius: 999px;
       font: 12px system-ui;
-      color: #2b2118;
+      color: var(--text);
       outline: none;
-      background: #fff;
+      background: var(--surface);
     }
 
     .rename:focus {
-      border-color: #e8893a;
-      box-shadow: 0 0 0 3px rgba(232,137,58,.18);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.18);
     }
 
     /* The cat sits in the middle with a speech bubble; the buttons are round and sit beside it. */
@@ -334,11 +372,11 @@
       max-width: 168px;
       margin: 0 0 12px;
       padding: 7px 12px;
-      border: 1px solid #f1e5d3;
+      border: 1px solid var(--border);
       border-radius: 16px;
-      background: #fff;
-      box-shadow: 0 3px 10px rgba(120,70,20,.1);
-      color: #6b5844;
+      background: var(--surface);
+      box-shadow: 0 3px 10px rgba(var(--shadow-rgb),.1);
+      color: var(--soft);
       font-size: 12px;
       line-height: 1.35;
       text-align: center;
@@ -351,9 +389,9 @@
       bottom: -6px;
       width: 10px;
       height: 10px;
-      border-right: 1px solid #f1e5d3;
-      border-bottom: 1px solid #f1e5d3;
-      background: #fff;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
       transform: translateX(-50%) rotate(45deg);
     }
 
@@ -386,13 +424,13 @@
       width: 70px;
       height: 70px;
       justify-self: end;
-      background: #e8893a;
-      color: #fff;
-      box-shadow: 0 6px 14px rgba(232,137,58,.45);
+      background: var(--accent);
+      color: var(--on-accent);
+      box-shadow: 0 6px 14px rgba(var(--accent-rgb),.45);
     }
 
     .orb-main:hover {
-      background: #d97a2c;
+      background: var(--accent-hover);
       transform: translateY(-2px) rotate(-5deg);
     }
 
@@ -401,21 +439,21 @@
     }
 
     .orb-main.on {
-      background: #fff;
-      color: #e8893a;
-      box-shadow: inset 0 0 0 3px #e8893a,0 6px 14px rgba(232,137,58,.22);
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 3px var(--accent),0 6px 14px rgba(var(--accent-rgb),.22);
     }
 
     .orb-side {
       width: 52px;
       height: 52px;
       justify-self: start;
-      background: #fdeedb;
-      color: #8a5320;
+      background: var(--tint);
+      color: var(--accent-dark);
     }
 
     .orb-side:hover {
-      background: #fbe3c8;
+      background: var(--tint3);
       transform: translateY(-2px) rotate(5deg);
     }
 
@@ -424,8 +462,8 @@
     }
 
     .orb-side.confirm {
-      background: #fdecea;
-      color: #a2452f;
+      background: var(--danger-bg);
+      color: var(--danger);
     }
 
     /* While picking, the cat holds up a checkpoint flag. */
@@ -910,7 +948,7 @@
       top: -24px;
       bottom: -24px;
       border-radius: 50%;
-      background: radial-gradient(circle,rgba(255,176,90,.3),rgba(255,176,90,0) 68%);
+      background: radial-gradient(circle,rgba(var(--accent-rgb),.3),rgba(var(--accent-rgb),0) 68%);
       opacity: 0;
       transition: opacity .4s ease;
     }
@@ -939,7 +977,7 @@
       height: 2px;
       pointer-events: none;
       opacity: 0;
-      background: linear-gradient(90deg,rgba(232,137,58,0),rgba(232,137,58,.5) 18%,rgba(232,137,58,.5) 82%,rgba(232,137,58,0));
+      background: linear-gradient(90deg,rgba(var(--accent-rgb),0),rgba(var(--accent-rgb),.5) 18%,rgba(var(--accent-rgb),.5) 82%,rgba(var(--accent-rgb),0));
       transition: transform .7s cubic-bezier(.22,1,.36,1),opacity .3s ease;
     }
 

@@ -27,8 +27,19 @@
     <section class="panel" aria-label="Page checkpoints">
       <header>
         <h2>Checkpointer</h2>
-        <button class="icon close" title="Close" aria-label="Close checkpoints">✕</button>
+        <div class="actions">
+          <button class="icon paint" title="Change theme" aria-label="Change theme" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.6-1-2.7 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4c0-4-4-8-9-8z"/>
+              <circle cx="7.5" cy="11" r="1" fill="currentColor"/>
+              <circle cx="10.5" cy="7" r="1" fill="currentColor"/>
+              <circle cx="15.5" cy="7.5" r="1" fill="currentColor"/>
+            </svg>
+          </button>
+          <button class="icon close" title="Close" aria-label="Close checkpoints">✕</button>
+        </div>
       </header>
+      <div class="themes" role="group" aria-label="Theme"></div>
       <div class="stage">
         <button class="orb orb-side" id="clear" disabled title="Delete every checkpoint on this page">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -73,9 +84,9 @@
     <div class="flagdrop" aria-hidden="true">
       <svg viewBox="0 0 36 44">
         <ellipse cx="9" cy="41" rx="7" ry="2.4" fill="#7a4a1a" opacity=".2"/>
-        <path d="M9 40 V6" stroke="#8a5320" stroke-width="2.6" stroke-linecap="round"/>
-        <path class="pennant" d="M9.5 6 L29 13 L9.5 20 Z" fill="#e8893a"/>
-        <circle cx="9" cy="5" r="2.2" fill="#f2a24f"/>
+        <path d="M9 40 V6" style="stroke:var(--accent-dark)" stroke-width="2.6" stroke-linecap="round"/>
+        <path class="pennant" d="M9.5 6 L29 13 L9.5 20 Z" style="fill:var(--accent)"/>
+        <circle cx="9" cy="5" r="2.2" style="fill:var(--accent)"/>
       </svg>
     </div>
     <div class="outline"></div>

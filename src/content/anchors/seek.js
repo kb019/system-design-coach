@@ -17,8 +17,8 @@
   const QUIET_WHEN_BLANK = 16; // the same, while the screen still shows placeholders
   const MAX_WAIT_AFTER_STEP = 30; // upper bound on the above, in ticks
   const SAVED_MESSAGE_MAX_WAIT = 20000; // how long to wait for the saved message to be drawn, in ms
-  const SHELL_MIN_WAIT = 60; // ticks to wait for undrawn messages on screen (about 3 s) ...
-  const SHELL_MAX_WAIT = 300; // ... and at most this long while the page keeps changing (15 s)
+  const SHELL_MIN_WAIT = 40; // ticks to wait for undrawn messages on screen (about 2 s) ...
+  const SHELL_MAX_WAIT = 200; // ... and at most this long while the page keeps changing (10 s)
 
   // Callbacks in `options`:
   //   onFound(range)               the passage appeared

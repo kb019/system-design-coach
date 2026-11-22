@@ -123,15 +123,14 @@
   // not drawn its content yet.
   A.isUndrawn = element => A.textOf(element).length < 30;
 
-  // True when a message on screen (or within a quarter screen of it) is still an undrawn shell.
+  // True when a message on screen in this scroller is still an undrawn shell.
   A.hasUndrawnMessages = scroller => {
     const scope = scroller.el || document;
     const view = scroller.el ? scroller.el.getBoundingClientRect() : {top: 0, bottom: innerHeight};
     const margin = (view.bottom - view.top) / 4;
     for (const block of scope.querySelectorAll(A.MESSAGES)) {
       const rect = block.getBoundingClientRect();
-      if (rect.height === 0 || rect.bottom < view.top - margin || rect.top > view.bottom + margin)
-        continue;
+      if (rect.height === 0 || rect.bottom < view.top || rect.top > view.bottom) continue;
       if (A.isUndrawn(block)) return true;
     }
     return false;

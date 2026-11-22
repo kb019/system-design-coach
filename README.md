@@ -56,14 +56,15 @@ on loading unpacked extensions if you get stuck.
 Click the extension icon and choose **Open checkpoints**, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>.
 If that shortcut clashes with something else, change it at `chrome://extensions/shortcuts`.
 
-| To                         | Do this                                                                                                                           |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Save a checkpoint**      | Press the round **Pick** button. The box under your pointer is highlighted. Click it and a flag drops on. <kbd>Esc</kbd> cancels. |
-| **Go back to one**         | Click it in the list. The same box gets a short highlight.                                                                        |
-| **Rename or delete one**   | The pencil renames, the × deletes.                                                                                                |
-| **Delete all on the page** | The round **Clear** button next to the cat. A second click confirms.                                                              |
-| **Hide the list**          | Click the "saved checkpoints" row.                                                                                                |
-| **Stop a search**          | Click **Stop**, press <kbd>Esc</kbd>, or just scroll.                                                                             |
+| To                         | Do this                                                                                                                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Save a checkpoint**      | Press the round **Pick** button. The box under your pointer is highlighted. Click it and a flag drops on. <kbd>Esc</kbd> cancels.                                                            |
+| **Go back to one**         | Click it in the list. The same box gets a short highlight.                                                                                                                                   |
+| **Rename or delete one**   | The pencil renames, the × deletes.                                                                                                                                                           |
+| **Delete all on the page** | The round **Clear** button next to the cat. A second click confirms.                                                                                                                         |
+| **Change the theme**       | The palette button in the panel header, or the dots in the toolbar popup. Six themes: Marmalade (the default), Matcha, Ocean, Lavender, Rose and Midnight (dark). Your choice is remembered. |
+| **Hide the list**          | Click the "saved checkpoints" row.                                                                                                                                                           |
+| **Stop a search**          | Click **Stop**, press <kbd>Esc</kbd>, or just scroll.                                                                                                                                        |
 
 The panel has to be opened again after you reload a page, but your checkpoints are kept, including
 across browser restarts.
@@ -180,6 +181,8 @@ src/
       roamer.js           the cat out on the page
       highlight.js        the outline drawn over a box
       shell.js            open, close, drag, keyboard, URL changes
+      themes.js           the colour themes (also loaded by the popup)
+      appearance.js       choosing a theme
       styles.js           the panel's CSS
       cat.js              the cat drawing
   popup/                The toolbar popup (html, css, js)
