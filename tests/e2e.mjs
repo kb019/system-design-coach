@@ -14,6 +14,10 @@ import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+// The scripts the extension injects into a page, in order.
+const CONTENT_FILES = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'src/content/files.json'), 'utf8')
+);
 const QUICK = process.argv.includes('--quick');
 const ONLY = process.argv.find(arg => arg.startsWith('--only='))?.slice('--only='.length);
 const TOLERANCE_PX = 8;
@@ -40,6 +44,46 @@ const paragraphs = (count, offset = 0) =>
   ).join('');
 const page = body =>
   `<!doctype html><meta charset="utf-8"><body style="margin:0;font:16px/1.5 sans-serif">${body}`;
+
+// A chat page where each turn draws its text `delay` ms after it scrolls into view.
+const lazyTurns = delay =>
+  page(`
+    <div style="display:flex;height:100vh">
+      <nav id="side" style="width:260px;overflow-y:auto;height:100vh;border-right:1px solid #ddd">
+        ${Array.from({length: 500}, (_, i) => `<a style="display:block;height:36px;padding:0 12px">Chat ${i}</a>`).join('')}
+      </nav>
+      <main id="sc" style="flex:1;overflow-y:auto;height:100vh">
+        <div id="turns" style="max-width:640px;margin:auto"></div>
+      </main>
+    </div>
+    <script>
+      const sc = document.getElementById('sc'), turns = document.getElementById('turns');
+      const realHeight = i => 140 + ((i * 37) % 260);
+      const body = i => '<p>' + i + ' ${filler.repeat(2)}unique marker ' + i + '</p><p>Second paragraph of turn ' + i + '.</p>';
+      const state = [];
+      for (let i = 0; i < 120; i++) {
+        const turn = document.createElement('section');
+        turn.dataset.index = i;
+        turn.setAttribute('data-testid', 'conversation-turn-' + i);
+        turn.style.cssText = 'height:260px;margin:0 0 16px;overflow:hidden';
+        turns.append(turn);
+        state.push(turn);
+      }
+      const render = i => { state[i].innerHTML = body(i); state[i].style.height = realHeight(i) + 'px'; };
+      const unrender = i => { state[i].innerHTML = ''; state[i].style.height = '260px'; };
+      const timers = new Map();
+      const near = new IntersectionObserver(entries => entries.forEach(entry => {
+        const i = +entry.target.dataset.index;
+        clearTimeout(timers.get(i));
+        if (entry.isIntersecting) timers.set(i, setTimeout(() => render(i), ${delay}));
+      }), {root: sc, rootMargin: '0px'});
+      const far = new IntersectionObserver(entries => entries.forEach(entry => {
+        const i = +entry.target.dataset.index;
+        if (!entry.isIntersecting) { clearTimeout(timers.get(i)); timers.set(i, setTimeout(() => unrender(i), 400)); }
+      }), {root: sc, rootMargin: '150% 0px'});
+      state.forEach(turn => { near.observe(turn); far.observe(turn); });
+      sc.scrollTop = sc.scrollHeight;
+    </script>`);
 
 const FIXTURES = {
   // Everything is in the DOM from the start.
@@ -137,42 +181,9 @@ const FIXTURES = {
 
   // Like a chat app with a long chat list in a sidebar, where each conversation turn only renders
   // its text shortly after it scrolls into view and is thrown away again when far from the screen.
-  lazyturns: page(`
-    <div style="display:flex;height:100vh">
-      <nav id="side" style="width:260px;overflow-y:auto;height:100vh;border-right:1px solid #ddd">
-        ${Array.from({length: 500}, (_, i) => `<a style="display:block;height:36px;padding:0 12px">Chat ${i}</a>`).join('')}
-      </nav>
-      <main id="sc" style="flex:1;overflow-y:auto;height:100vh">
-        <div id="turns" style="max-width:640px;margin:auto"></div>
-      </main>
-    </div>
-    <script>
-      const sc = document.getElementById('sc'), turns = document.getElementById('turns');
-      const realHeight = i => 140 + ((i * 37) % 260);
-      const body = i => '<p>' + i + ' ${filler.repeat(2)}unique marker ' + i + '</p><p>Second paragraph of turn ' + i + '.</p>';
-      const state = [];
-      for (let i = 0; i < 120; i++) {
-        const turn = document.createElement('section');
-        turn.dataset.index = i;
-        turn.style.cssText = 'height:260px;margin:0 0 16px;overflow:hidden';
-        turns.append(turn);
-        state.push(turn);
-      }
-      const render = i => { state[i].innerHTML = body(i); state[i].style.height = realHeight(i) + 'px'; };
-      const unrender = i => { state[i].innerHTML = ''; state[i].style.height = '260px'; };
-      const timers = new Map();
-      const near = new IntersectionObserver(entries => entries.forEach(entry => {
-        const i = +entry.target.dataset.index;
-        clearTimeout(timers.get(i));
-        if (entry.isIntersecting) timers.set(i, setTimeout(() => render(i), 300));
-      }), {root: sc, rootMargin: '0px'});
-      const far = new IntersectionObserver(entries => entries.forEach(entry => {
-        const i = +entry.target.dataset.index;
-        if (!entry.isIntersecting) { clearTimeout(timers.get(i)); timers.set(i, setTimeout(() => unrender(i), 400)); }
-      }), {root: sc, rootMargin: '150% 0px'});
-      state.forEach(turn => { near.observe(turn); far.observe(turn); });
-      sc.scrollTop = sc.scrollHeight;
-    </script>`),
+  lazyturns: lazyTurns(300),
+  // The same, but each message takes 8 seconds to draw.
+  slowturns: lazyTurns(8000),
 
   // The text only renders a few seconds after the load event, like a hydrating app.
   late: page(`
@@ -224,9 +235,7 @@ const browser = await puppeteer.launch({
 
 async function openPanel(tab, name) {
   await tab.goto(`${origin}/${name}`, {waitUntil: 'load'});
-  for (const file of ['anchors', 'cat', 'styles', 'content']) {
-    await tab.addScriptTag({path: path.join(ROOT, 'src/content', file + '.js')});
-  }
+  for (const file of CONTENT_FILES) await tab.addScriptTag({path: path.join(ROOT, file)});
   await tab.evaluate(() => window.__open({type: 'checkpoint-open'}));
   await sleep(200);
 }
@@ -259,7 +268,7 @@ async function waitForMessage(tab, pattern, seconds = 60) {
 const results = [];
 
 /** Save a checkpoint after `prepare`, reload, click it, and check where the passage ends up. */
-async function scenario(label, name, prepare, {slow = false, forgetScroller = false} = {}) {
+async function scenario(label, name, prepare, {slow = false, forget = []} = {}) {
   if (ONLY && !label.includes(ONLY)) return;
   if (QUICK && slow) return console.log(`SKIP ${label} (slow)`);
   const tab = await browser.newPage();
@@ -276,14 +285,14 @@ async function scenario(label, name, prepare, {slow = false, forgetScroller = fa
   const mark = await savedMark(tab);
   const expected = mark.pos.top;
   const startsAtBox = await startsAtPickedBox(tab, mark);
-  if (forgetScroller) {
-    // Checkpoints saved before the scroller was recorded must still work.
-    await tab.evaluate(() => {
+  if (forget.length) {
+    // Checkpoints saved before these details were recorded must still work.
+    await tab.evaluate(fields => {
       const key = 'cp:' + location.href;
       const marks = JSON.parse(localStorage.getItem(key));
-      delete marks[0].pos.scroller;
+      for (const field of fields) delete marks[0].pos[field];
       localStorage.setItem(key, JSON.stringify(marks));
-    });
+    }, forget);
   }
 
   await openPanel(tab, name);
@@ -474,7 +483,33 @@ await scenario(
     document.querySelector('[data-index="40"]').scrollIntoView({block: 'center'});
     await new Promise(r => setTimeout(r, 800));
   })()`,
-  {forgetScroller: true}
+  {forget: ['scroller']}
+);
+await scenario(
+  'lazy turns, nothing recorded',
+  'lazyturns',
+  `(async () => {
+    const sc = document.getElementById('sc');
+    // Scroll up a screen at a time until turn 40 has rendered, then park it mid-screen.
+    for (let i = 0; i < 400 && !document.querySelector('[data-index="40"] p'); i++) {
+      sc.scrollTop = Math.max(0, sc.scrollTop - 600);
+      await new Promise(r => setTimeout(r, 400));
+    }
+    document.querySelector('[data-index="40"]').scrollIntoView({block: 'center'});
+    await new Promise(r => setTimeout(r, 800));
+  })()`,
+  {forget: ['scroller', 'anchors']}
+);
+await scenario(
+  'message drawn 8 s after it appears',
+  'slowturns',
+  `(async () => {
+    // Park turn 40 mid-screen and wait for it to be drawn (it takes a few seconds).
+    document.querySelector('[data-index="40"]').scrollIntoView({block: 'center'});
+    for (let i = 0; i < 200 && !document.querySelector('[data-index="40"] p'); i++)
+      await new Promise(r => setTimeout(r, 200));
+  })()`,
+  {forget: ['scroller']}
 );
 await scenario('6000 paragraphs', 'huge', scrollWindowTo(4000 * 72), {slow: true});
 await scenario(

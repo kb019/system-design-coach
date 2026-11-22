@@ -39,14 +39,18 @@ reproduces it is the best way to show the fix works and to keep it working.
 
 ## Where things are
 
-| Path                     | What it is                                                             |
-| ------------------------ | ---------------------------------------------------------------------- |
-| `src/content/anchors.js` | Saving, finding, scrolling and searching. No UI. Most fixes land here. |
-| `src/content/content.js` | The panel and the cat's behaviour.                                     |
-| `src/content/styles.js`  | The panel's CSS.                                                       |
-| `src/content/cat.js`     | The cat drawing.                                                       |
-| `src/background.js`      | Storage and the keyboard shortcut.                                     |
-| `src/popup/`             | The toolbar popup.                                                     |
+| Path                     | What it is                                                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `src/content/anchors/`   | Saving, finding, scrolling and searching. No UI. Most fixes land here.                                               |
+| `src/content/panel/`     | The panel and the cat. `list.js`, `picker.js` and `finder.js` hold the behaviour; `styles.js` and `cat.js` the look. |
+| `src/content/files.json` | The scripts injected into a page, in order. Add new files here.                                                      |
+| `src/background.js`      | Storage, the keyboard shortcut and injecting the panel.                                                              |
+| `src/popup/`             | The toolbar popup.                                                                                                   |
+
+Each file in `anchors/` and `panel/` adds what it provides to a shared object
+(`globalThis.CheckpointAnchors` and `globalThis.CheckpointPanel`) and uses what earlier files
+added, so the order in `files.json` matters. The first lines of `util.js` and `dom.js` explain the
+pattern.
 
 ## Guidelines
 

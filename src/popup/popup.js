@@ -5,16 +5,11 @@ document.querySelector('#open').addEventListener('click', async () => {
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
     if (!tab?.id || !/^(https?:|file:)/.test(tab.url || ''))
       throw new Error('Open a regular web page to use Checkpointer.');
-    await chrome.scripting.executeScript({
-      target: {tabId: tab.id},
-      files: [
-        'src/content/anchors.js',
-        'src/content/cat.js',
-        'src/content/styles.js',
-        'src/content/content.js'
-      ]
+    const result = await chrome.runtime.sendMessage({
+      type: 'checkpoint-show-panel',
+      tabId: tab.id
     });
-    await chrome.tabs.sendMessage(tab.id, {type: 'checkpoint-open'});
+    if (result?.error) throw new Error(result.error);
     window.close();
   } catch (error) {
     document.querySelector('#error').textContent =

@@ -4,12 +4,20 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 test('service worker serializes writes, isolates pages, persists rename/delete, enforces limits and trusts the sender URL', async () => {
   const data = {};
-  let listener;
+  // The service worker registers more than one message listener; the first one that handles a
+  // message (returns something other than undefined) wins, as in Chrome.
+  const listeners = [];
+  const listener = (...args) => {
+    for (const fn of listeners) {
+      const handled = fn(...args);
+      if (handled !== undefined) return handled;
+    }
+  };
   const chrome = {
     runtime: {
       onMessage: {
         addListener(fn) {
-          listener = fn;
+          listeners.push(fn);
         }
       }
     },

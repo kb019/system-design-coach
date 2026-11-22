@@ -37,20 +37,26 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     .catch(error => reply({error: error.message}));
   return true;
 });
+// Put the panel into a tab (injecting its scripts the first time) and tell it what to do.
+// The scripts and their order are listed in src/content/files.json.
+async function showPanel(tabId, type) {
+  const files = await (await fetch(chrome.runtime.getURL('src/content/files.json'))).json();
+  await chrome.scripting.executeScript({target: {tabId}, files});
+  await chrome.tabs.sendMessage(tabId, {type});
+}
+// The toolbar popup asks for the panel to be opened.
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (sender.tab || message?.type !== 'checkpoint-show-panel') return;
+  showPanel(message.tabId, 'checkpoint-open')
+    .then(() => reply({ok: true}))
+    .catch(error => reply({error: error.message}));
+  return true;
+});
 chrome.commands.onCommand.addListener(async command => {
   if (command !== 'toggle-checkpointer') return;
   try {
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
-    await chrome.scripting.executeScript({
-      target: {tabId: tab.id},
-      files: [
-        'src/content/anchors.js',
-        'src/content/cat.js',
-        'src/content/styles.js',
-        'src/content/content.js'
-      ]
-    });
-    await chrome.tabs.sendMessage(tab.id, {type: 'checkpoint-toggle'});
+    await showPanel(tab.id, 'checkpoint-toggle');
   } catch (error) {
     console.warn('Checkpointer cannot open on this page:', error.message);
   }

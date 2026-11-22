@@ -1,0 +1,20 @@
+[
+  "src/content/anchors/util.js",
+  "src/content/anchors/text-index.js",
+  "src/content/anchors/scrolling.js",
+  "src/content/anchors/capture.js",
+  "src/content/anchors/resolve.js",
+  "src/content/anchors/hold.js",
+  "src/content/anchors/seek.js",
+  "src/content/panel/cat.js",
+  "src/content/panel/styles.js",
+  "src/content/panel/dom.js",
+  "src/content/panel/core.js",
+  "src/content/panel/mascot.js",
+  "src/content/panel/roamer.js",
+  "src/content/panel/highlight.js",
+  "src/content/panel/list.js",
+  "src/content/panel/picker.js",
+  "src/content/panel/finder.js",
+  "src/content/panel/shell.js"
+]
