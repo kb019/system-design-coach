@@ -1,43 +1,78 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Checkpointer" width="100%">
+  <img src="assets/banner.svg" alt="Checkpointer: bookmark any passage and jump straight back to it" width="100%">
 </p>
 
-<h3 align="center">Bookmark any passage on any page. Jump back to it, even after the page grows.</h3>
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-e8893a?style=for-the-badge"></a>
+  <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-e8893a?style=for-the-badge&logo=googlechrome&logoColor=white">
+  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-e8893a?style=for-the-badge">
+  <img alt="Your data stays on your machine" src="https://img.shields.io/badge/data-100%25%20local-e8893a?style=for-the-badge">
+  <img alt="Six themes" src="https://img.shields.io/badge/themes-6-e8893a?style=for-the-badge">
+</p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-f2a24f?style=for-the-badge"></a>
-  <img alt="Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-f2a24f?style=for-the-badge&logo=googlechrome&logoColor=white">
-  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-0-f2a24f?style=for-the-badge">
-  <img alt="Local only" src="https://img.shields.io/badge/data-stays%20on%20your%20machine-f2a24f?style=for-the-badge">
+  <b>Mark a passage on a long page. Jump back to it with one click, even after the page has grown,<br>re-rendered itself, or only loads its content as you scroll.</b>
 </p>
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#use-it">Use it</a> ·
+  <a href="#see-it-work">See it work</a> ·
+  <a href="#themes">Themes</a> ·
   <a href="#how-it-finds-your-place">How it works</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="#development">Development</a>
 </p>
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Picking a point, reloading, then the cat scanning up the page until it finds the spot" width="80%">
+  <img src="assets/demo.gif" alt="Picking a point, reloading, then the cat scanning up the page until it finds the spot" width="86%">
 </p>
 
-Long conversations and documents have a way of swallowing your place. "I was reading something
-around here" isn't much help once the page has grown, re-rendered itself, or only loads its content
-as you scroll. Checkpointer saves the exact passage, and takes you back to it with one click.
+## Why
 
-A small cat lives in the panel. When the passage isn't on screen, it leaves the panel and searches
-the page for you. It looks happy when it finds the spot and a bit sad when it can't. It's partly for
-fun, and partly a live view of what the extension is doing.
+Long conversations and documents swallow your place. "I was reading something around here" isn't
+much help once the page has grown, re-rendered, or thrown its old content away to save memory.
+A bookmark remembers a scroll offset, and the offset is wrong the moment the page changes.
 
-## Why it's different
+Checkpointer remembers **the text itself**. When you come back, it finds that text again, and if
+the page hasn't drawn it yet, a small cat goes and looks for it.
 
 |                                                                                                                                   |                                                                                                                                        |
 | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | **Saves the text, not a scroll offset.** A pixel position drifts as soon as the page changes. A quote and its surroundings don't. | **Finds content that isn't there yet.** Lazy chats, virtualized lists, infinite feeds and late-rendering apps are searched on purpose. |
 | **Waits for the site to draw.** It won't move on while messages on screen are still empty placeholders.                           | **Stays put once found.** It keeps adjusting for a few seconds while images and late content push things around.                       |
 | **Private by default.** No accounts, no analytics, no network calls. Nothing runs until you open the panel.                       | **No build, no dependencies.** Plain JavaScript. Read it, change it, load it.                                                          |
+
+## See it work
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/pick.gif" alt="Pressing Pick, hovering boxes on the page, and clicking one to drop a flag on it">
+      <br>
+      <b>1. Pick</b><br>
+      Press <b>Pick</b> and the cat raises a flag. The box under your pointer is outlined. Click it and
+      the flag drops on.
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/scan.gif" alt="After a reload, the cat leaves the panel and scans up a page whose messages draw late, then finds the saved one">
+      <br>
+      <b>2. Find</b><br>
+      After a reload the passage may not exist yet. The cat sweeps the page, waits for each screen to
+      draw, and stops on your spot.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/themes.gif" alt="Cycling through the six colour themes from the palette button" width="50%">
+      <br>
+      <b>3. Make it yours</b><br>
+      Six themes, from the palette button in the panel or the dots in the toolbar popup.
+    </td>
+  </tr>
+</table>
+
+The cat is partly for fun, and partly a live view of what the extension is doing. It looks happy when
+it finds the spot and a bit sad when it can't.
 
 ## Install
 
@@ -56,18 +91,34 @@ on loading unpacked extensions if you get stuck.
 Click the extension icon and choose **Open checkpoints**, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>.
 If that shortcut clashes with something else, change it at `chrome://extensions/shortcuts`.
 
-| To                         | Do this                                                                                                                                                                                      |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Save a checkpoint**      | Press the round **Pick** button. The box under your pointer is highlighted. Click it and a flag drops on. <kbd>Esc</kbd> cancels.                                                            |
-| **Go back to one**         | Click it in the list. The same box gets a short highlight.                                                                                                                                   |
-| **Rename or delete one**   | The pencil renames, the × deletes.                                                                                                                                                           |
-| **Delete all on the page** | The round **Clear** button next to the cat. A second click confirms.                                                                                                                         |
-| **Change the theme**       | The palette button in the panel header, or the dots in the toolbar popup. Six themes: Marmalade (the default), Matcha, Ocean, Lavender, Rose and Midnight (dark). Your choice is remembered. |
-| **Hide the list**          | Click the "saved checkpoints" row.                                                                                                                                                           |
-| **Stop a search**          | Click **Stop**, press <kbd>Esc</kbd>, or just scroll.                                                                                                                                        |
+| To                         | Do this                                                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Save a checkpoint**      | Press the round **Pick** button. The box under your pointer is highlighted. Click it and a flag drops on. <kbd>Esc</kbd> cancels. |
+| **Go back to one**         | Click it in the list. The same box gets a short highlight.                                                                        |
+| **Rename or delete one**   | The pencil renames, the × deletes.                                                                                                |
+| **Delete all on the page** | The round **Clear** button next to the cat. A second click confirms.                                                              |
+| **Hide the list**          | Click the "saved checkpoints" row.                                                                                                |
+| **Change the theme**       | The palette button in the panel header, or the dots in the toolbar popup.                                                         |
+| **Stop a search**          | Click **Stop**, press <kbd>Esc</kbd>, or just scroll.                                                                             |
 
 The panel has to be opened again after you reload a page, but your checkpoints are kept, including
 across browser restarts.
+
+## Themes
+
+Pick a look from the palette button in the panel or the dots in the popup. The choice is remembered
+on every page.
+
+| Theme                                                                         | Feel                               |
+| ----------------------------------------------------------------------------- | ---------------------------------- |
+| ![Marmalade](https://img.shields.io/badge/Marmalade-e8893a?style=flat-square) | Warm orange on cream. The default. |
+| ![Matcha](https://img.shields.io/badge/Matcha-4f9d5d?style=flat-square)       | Calm green.                        |
+| ![Ocean](https://img.shields.io/badge/Ocean-3b82d6?style=flat-square)         | Cool blue.                         |
+| ![Lavender](https://img.shields.io/badge/Lavender-8a63d2?style=flat-square)   | Soft purple.                       |
+| ![Rose](https://img.shields.io/badge/Rose-e0527a?style=flat-square)           | Gentle pink.                       |
+| ![Midnight](https://img.shields.io/badge/Midnight-1e1a17?style=flat-square)   | Dark, with an amber accent.        |
+
+Adding one is a few lines in `src/content/panel/themes.js`.
 
 ## How it finds your place
 

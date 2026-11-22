@@ -8,6 +8,7 @@
 - Colour themes: Marmalade (the default look), Matcha, Ocean, Lavender, Rose and a dark Midnight
   theme. Pick one with the palette button in the panel or the dots in the popup; the choice is
   remembered across pages.
+- New animated banner, and GIFs of picking a point, the cat scanning, and switching themes.
 - The demo GIF shows the cat scanning a page that draws its messages late.
 
 ## 1.0.2
