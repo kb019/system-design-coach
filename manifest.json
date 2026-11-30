@@ -1,11 +1,29 @@
 {
   "manifest_version": 3,
-  "name": "Checkpointer",
-  "version": "1.0.2",
-  "description": "Bookmark any passage on any page and jump back to it, even after the page grows.",
-  "permissions": ["activeTab", "scripting", "storage"],
+  "name": "Leakcat",
+  "version": "0.1.0",
+  "description": "A cat that checks your messages for secrets before they are sent to Claude or ChatGPT, using Betterleaks rules, entirely on your machine.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*", "https://chatgpt.com/*", "https://chat.openai.com/*"],
+      "js": [
+        "src/content/themes.js",
+        "src/content/cat.js",
+        "src/content/styles.js",
+        "src/content/sites.js",
+        "src/content/card.js",
+        "src/content/guard.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
   "background": {
-    "service_worker": "src/background.js"
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   },
   "icons": {
     "16": "icons/icon16.png",
@@ -13,20 +31,12 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Open Checkpointer",
+    "default_title": "Leakcat",
     "default_popup": "src/popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
-    }
-  },
-  "commands": {
-    "toggle-checkpointer": {
-      "suggested_key": {
-        "default": "Alt+Shift+C"
-      },
-      "description": "Open or close Checkpointer"
     }
   }
 }

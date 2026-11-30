@@ -1,27 +1,19 @@
-// End-to-end checks for finding a saved passage again after a page reload.
+// End-to-end checks in real Chrome with the real extension loaded.
 //
-// Each scenario serves a small fixture page, saves a checkpoint through the real panel,
-// reloads, clicks the checkpoint and verifies the passage lands where it was saved.
+// A small fake chat page is served at https://claude.ai/ (Chrome never reaches the network, the
+// requests are answered here), so the extension's content scripts attach to it exactly as they do
+// on the real site. The page has a message box and a send button like the real ones, and logs
+// whatever it is asked to send. Each scenario types something and checks whether it got through.
 //
-//   npm run test:e2e          every scenario (a few minutes)
-//   npm run test:e2e:quick    skips the slowest ones
-//   node tests/e2e.mjs --only=chat    runs just the scenarios whose name contains "chat"
+//   npm run test:e2e
 //
-// Needs Chrome. Set CHROME_PATH if it is not in a default location.
+// Needs Chrome. Set CHROME_PATH if it is not in a default location. Build the engine first
+// (npm run build:engine) so src/engine exists.
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-// The scripts the extension injects into a page, in order.
-const CONTENT_FILES = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'src/content/files.json'), 'utf8')
-);
-const QUICK = process.argv.includes('--quick');
-const ONLY = process.argv.find(arg => arg.startsWith('--only='))?.slice('--only='.length);
-const TOLERANCE_PX = 8;
-
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -32,504 +24,339 @@ const CHROME_CANDIDATES = [
 ];
 const chromePath = CHROME_CANDIDATES.find(candidate => candidate && fs.existsSync(candidate));
 if (!chromePath) throw new Error('Chrome not found. Set CHROME_PATH.');
+if (!fs.existsSync(path.join(ROOT, 'src/engine/leakcat_engine_bg.wasm')))
+  throw new Error('The engine is not built. Run: npm run build:engine');
 
-// ---- fixtures ----------------------------------------------------------------------------
+// ---- fixtures ------------------------------------------------------------------------------
 
-const filler = 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor ';
-const text = n => `${n} ${filler.repeat(2)}unique marker ${n}`;
-const paragraphs = (count, offset = 0) =>
-  Array.from(
-    {length: count},
-    (_, i) => `<p id="p${offset + i}" style="margin:0 0 24px">${text(offset + i)}</p>`
-  ).join('');
-const page = body =>
-  `<!doctype html><meta charset="utf-8"><body style="margin:0;font:16px/1.5 sans-serif">${body}`;
-
-// A chat page where each turn draws its text `delay` ms after it scrolls into view.
-const lazyTurns = delay =>
-  page(`
-    <div style="display:flex;height:100vh">
-      <nav id="side" style="width:260px;overflow-y:auto;height:100vh;border-right:1px solid #ddd">
-        ${Array.from({length: 500}, (_, i) => `<a style="display:block;height:36px;padding:0 12px">Chat ${i}</a>`).join('')}
-      </nav>
-      <main id="sc" style="flex:1;overflow-y:auto;height:100vh">
-        <div id="turns" style="max-width:640px;margin:auto"></div>
-      </main>
-    </div>
-    <script>
-      const sc = document.getElementById('sc'), turns = document.getElementById('turns');
-      const realHeight = i => 140 + ((i * 37) % 260);
-      const body = i => '<p>' + i + ' ${filler.repeat(2)}unique marker ' + i + '</p><p>Second paragraph of turn ' + i + '.</p>';
-      const state = [];
-      for (let i = 0; i < 120; i++) {
-        const turn = document.createElement('section');
-        turn.dataset.index = i;
-        turn.setAttribute('data-testid', 'conversation-turn-' + i);
-        turn.style.cssText = 'height:260px;margin:0 0 16px;overflow:hidden';
-        turns.append(turn);
-        state.push(turn);
-      }
-      const render = i => { state[i].innerHTML = body(i); state[i].style.height = realHeight(i) + 'px'; };
-      const unrender = i => { state[i].innerHTML = ''; state[i].style.height = '260px'; };
-      const timers = new Map();
-      const near = new IntersectionObserver(entries => entries.forEach(entry => {
-        const i = +entry.target.dataset.index;
-        clearTimeout(timers.get(i));
-        if (entry.isIntersecting) timers.set(i, setTimeout(() => render(i), ${delay}));
-      }), {root: sc, rootMargin: '0px'});
-      const far = new IntersectionObserver(entries => entries.forEach(entry => {
-        const i = +entry.target.dataset.index;
-        if (!entry.isIntersecting) { clearTimeout(timers.get(i)); timers.set(i, setTimeout(() => unrender(i), 400)); }
-      }), {root: sc, rootMargin: '150% 0px'});
-      state.forEach(turn => { near.observe(turn); far.observe(turn); });
-      sc.scrollTop = sc.scrollHeight;
-    </script>`);
-
-const FIXTURES = {
-  // Everything is in the DOM from the start.
-  static: page(`<div style="width:600px;margin:auto">${paragraphs(300)}</div>`),
-  huge: page(`<div style="width:600px;margin:auto">${paragraphs(6000)}</div>`),
-
-  // Layout shifts after load, like images arriving.
-  lazyimg: page(`
-    <div id="a" style="height:100px"></div>
-    <div style="width:600px;margin:auto">${paragraphs(200)}</div>
-    <script>
-      setTimeout(() => (a.style.height = '900px'), 600);
-      setTimeout(() => (a.style.height = '1700px'), 1400);
-    </script>`),
-
-  // Only the rows near the scroll position exist in the DOM.
-  virtual: page(`
-    <div id="sc" style="height:100vh;overflow:auto;position:relative">
-      <div id="sp" style="height:${400 * 100}px;position:relative"></div>
-    </div>
-    <script>
-      const sc = document.getElementById('sc'), sp = document.getElementById('sp');
-      let last = '';
-      function draw() {
-        const top = sc.scrollTop, height = sc.clientHeight;
-        const from = Math.max(0, Math.floor((top - height) / 100));
-        const to = Math.min(399, Math.ceil((top + 2 * height) / 100));
-        if (from + '-' + to === last) return;
-        last = from + '-' + to;
-        sp.replaceChildren();
-        for (let i = from; i <= to; i++) {
-          const row = document.createElement('p');
-          row.id = 'p' + i;
-          row.style.cssText = 'position:absolute;margin:0;height:100px;left:100px;width:600px;top:' + i * 100 + 'px';
-          row.textContent = i + ' ${filler.repeat(2)}unique marker ' + i;
-          sp.append(row);
-        }
-      }
-      sc.addEventListener('scroll', () => setTimeout(draw, 40));
-      draw();
-    </script>`),
-
-  // A chat that starts at the bottom and prepends older messages as you scroll up.
-  chat: page(`
-    <div id="sc" style="height:100vh;overflow:auto"><div id="in" style="width:600px;margin:auto"></div></div>
-    <script>
-      const sc = document.getElementById('sc'), box = document.getElementById('in');
-      const message = i => {
-        const p = document.createElement('p');
-        p.id = 'p' + i;
-        p.style.cssText = 'margin:0 0 24px;min-height:80px';
-        p.textContent = i + ' ${filler.repeat(2)}unique marker ' + i;
-        return p;
-      };
-      let oldest = 80, loading = false;
-      for (let i = 80; i < 100; i++) box.append(message(i));
-      sc.scrollTop = sc.scrollHeight;
-      sc.addEventListener('scroll', () => {
-        if (sc.scrollTop >= 300 || oldest === 0 || loading) return;
-        loading = true;
-        setTimeout(() => {
-          const before = sc.scrollHeight, batch = document.createDocumentFragment();
-          for (let i = Math.max(0, oldest - 20); i < oldest; i++) batch.append(message(i));
-          oldest = Math.max(0, oldest - 20);
-          box.prepend(batch);
-          sc.scrollTop += sc.scrollHeight - before;
-          loading = false;
-        }, 300);
-      });
-    </script>`),
-
-  // Infinite scroll: more items are appended near the bottom.
-  feed: page(`
-    <div id="in" style="width:600px;margin:auto"></div>
-    <script>
-      let n = 0;
-      const box = document.getElementById('in');
-      function more() {
-        if (n >= 3000) return;
-        const batch = document.createDocumentFragment();
-        for (let i = 0; i < 30; i++, n++) {
-          const p = document.createElement('p');
-          p.id = 'p' + n;
-          p.style.cssText = 'margin:0 0 24px;min-height:80px';
-          p.textContent = n + ' ${filler.repeat(2)}unique marker ' + n;
-          batch.append(p);
-        }
-        box.append(batch);
-      }
-      more(); more();
-      addEventListener('scroll', () => {
-        if (innerHeight + scrollY > document.documentElement.scrollHeight - 600) setTimeout(more, 150);
-      });
-    </script>`),
-
-  // Like a chat app with a long chat list in a sidebar, where each conversation turn only renders
-  // its text shortly after it scrolls into view and is thrown away again when far from the screen.
-  lazyturns: lazyTurns(300),
-  // The same, but each message takes 8 seconds to draw.
-  slowturns: lazyTurns(8000),
-
-  // The text only renders a few seconds after the load event, like a hydrating app.
-  late: page(`
-    <div id="app" style="width:600px;margin:auto"></div>
-    <script>
-      const app = document.getElementById('app');
-      const render = (from, count) => Array.from({length: count}, (_, i) =>
-        '<p id="p' + (from + i) + '" style="margin:0 0 24px">' + (from + i) + ' ${filler.repeat(2)}unique marker ' + (from + i) + '</p>').join('');
-      setTimeout(() => (app.innerHTML = render(0, 60)), 2500);
-      setTimeout(() => app.insertAdjacentHTML('beforeend', render(60, 60)), 4500);
-    </script>`)
-};
-
-const server = http.createServer((request, response) => {
-  const body = FIXTURES[request.url.slice(1).split('?')[0]];
-  if (!body) return void response.writeHead(404).end();
-  response.setHeader('content-type', 'text/html');
-  response.end(body);
-});
-await new Promise(resolve => server.listen(0, resolve));
-const origin = `http://localhost:${server.address().port}`;
-
-// ---- harness -----------------------------------------------------------------------------
-
-// A minimal stand-in for the extension's message/storage bridge, backed by localStorage.
-function installChromeStub() {
-  window.chrome = {
-    runtime: {
-      onMessage: {addListener: listener => (window.__open = listener)},
-      async sendMessage(message) {
-        const key = 'cp:' + message.url;
-        let marks = JSON.parse(localStorage.getItem(key) || '[]');
-        if (message.operation === 'add') marks.push(message.mark);
-        if (message.operation === 'delete') marks = marks.filter(mark => mark.id !== message.id);
-        if (message.operation === 'clear') marks = [];
-        localStorage.setItem(key, JSON.stringify(marks));
-        return {marks};
-      }
-    }
-  };
+// Text that looks random, from a fixed seed, so the same secret is made every run.
+function randomLike(alphabet, length, seed) {
+  let x = BigInt(seed);
+  let out = '';
+  for (let i = 0; i < length; i++) {
+    x = (x * 6364136223846793005n + 1442695040888963407n) & 0xffffffffffffffffn;
+    out += alphabet[Number((x >> 33n) % BigInt(alphabet.length))];
+  }
+  return out;
 }
+const ALNUM = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const GITHUB_TOKEN = 'ghp_' + randomLike(ALNUM, 36, 7);
+const ANTHROPIC_KEY = 'sk-ant-api03-' + randomLike(ALNUM + '_-', 93, 11) + 'AA';
+
+// A chat page with the pieces the extension looks for: a message box and a send button next to
+// it. Sending logs the message and empties the box, like the real thing. The rename field has no
+// send button, so the extension must leave it alone.
+const CHAT = `<!doctype html><meta charset="utf-8"><title>Fake chat</title>
+<body style="font:16px system-ui;margin:0">
+<ul id="log"></ul>
+<input id="rename" value="Chat title">
+<form id="composer" style="position:fixed;bottom:0;left:0;right:0;padding:12px;display:flex;gap:8px">
+  <div id="box" contenteditable="true" role="textbox" style="flex:1;min-height:40px;border:1px solid #ccc;padding:8px"></div>
+  <button type="button" id="send" aria-label="Send message">Send</button>
+</form>
+<script>
+  const box = document.getElementById('box'), log = document.getElementById('log');
+  function send() {
+    const text = box.innerText.trim();
+    if (!text) return;
+    log.insertAdjacentHTML('beforeend', '<li></li>');
+    log.lastElementChild.textContent = text;
+    box.innerText = '';
+  }
+  // Some sites listen for Enter on the window, in the capture phase, before anything else.
+  if (location.search.includes('early')) {
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey && event.target === box) { event.preventDefault(); send(); }
+    }, true);
+  }
+  // A page whose send button is not one the extension recognises (or has none at all).
+  if (location.search.includes('nosend')) document.getElementById('send').remove();
+  else document.getElementById('send').addEventListener('click', send);
+  box.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
+  });
+</script>`;
+
+// ---- harness -------------------------------------------------------------------------------
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const browser = await puppeteer.launch({
   executablePath: chromePath,
   headless: true,
-  protocolTimeout: 90000
+  enableExtensions: [ROOT],
+  protocolTimeout: 60000
 });
 
-async function openPanel(tab, name) {
-  await tab.goto(`${origin}/${name}`, {waitUntil: 'load'});
-  for (const file of CONTENT_FILES) await tab.addScriptTag({path: path.join(ROOT, file)});
-  await tab.evaluate(() => window.__open({type: 'checkpoint-open'}));
-  await sleep(200);
+async function newChat(query = '') {
+  const tab = await browser.newPage();
+  await tab.setViewport({width: 1000, height: 700});
+  await tab.setRequestInterception(true);
+  tab.on('request', request => {
+    if (request.url() === 'https://claude.ai/chat' + query)
+      request.respond({status: 200, contentType: 'text/html', body: CHAT});
+    else request.abort();
+  });
+  await tab.goto('https://claude.ai/chat' + query, {waitUntil: 'load'});
+  return tab;
 }
-const inPanel = (tab, fn) =>
-  tab.evaluate(`(() => (${fn})(document.querySelector('[data-checkpointer-root]').shadowRoot))()`);
-const message = tab => inPanel(tab, root => root.querySelector('.msg').textContent);
-const savedMark = tab =>
-  tab.evaluate(() => JSON.parse(localStorage.getItem('cp:' + location.href))[0]);
-// The checkpoint should start at the beginning of the box that was clicked, not at the pointer.
-const startsAtPickedBox = (tab, mark) =>
-  tab.evaluate(saved => {
-    const box = document.elementFromPoint(600, 300)?.closest('p');
-    if (!box) return true;
-    return saved.quote.startsWith(box.textContent.replace(/\s+/g, ' ').trim().slice(0, 25));
-  }, mark);
-const passageTop = (tab, mark) =>
-  tab.evaluate(saved => {
-    const range = CheckpointAnchors.resolve(saved, null);
-    return range ? range.getBoundingClientRect().top : null;
-  }, mark);
 
-async function waitForMessage(tab, pattern, seconds = 60) {
-  for (let i = 0; i < seconds * 10; i++) {
-    await sleep(100);
-    if (pattern.test(await message(tab))) return true;
+async function setSettings(settings) {
+  const target = await browser.waitForTarget(t => t.type() === 'service_worker');
+  const worker = await target.worker();
+  await worker.evaluate(values => chrome.storage.local.set(values), settings);
+  await sleep(150);
+}
+
+const typeMessage = async (tab, text) => {
+  await tab.evaluate(value => {
+    const box = document.getElementById('box');
+    box.innerText = value;
+    box.focus();
+    box.dispatchEvent(new InputEvent('input', {bubbles: true}));
+  }, text);
+};
+const sent = tab =>
+  tab.evaluate(() => [...document.querySelectorAll('#log li')].map(li => li.textContent));
+const card = tab =>
+  tab.evaluate(() => {
+    const root = document.querySelector('[data-leakcat-root]')?.shadowRoot;
+    const el = root?.querySelector('.card');
+    if (!el) return null;
+    return {
+      shown: !el.classList.contains('closed'),
+      state:
+        [...el.classList].find(c => ['scanning', 'clean', 'blocked', 'failed'].includes(c)) || null,
+      cat: root.querySelector('.mascot').getAttribute('class').replace('mascot', '').trim(),
+      bubble: root.querySelector('.bubble').textContent,
+      findings: [...root.querySelectorAll('.finding')].map(row => row.textContent),
+      text: root.querySelector('.card').innerText
+    };
+  });
+const clickInCard = (tab, selector) =>
+  tab.evaluate(
+    sel => document.querySelector('[data-leakcat-root]').shadowRoot.querySelector(sel).click(),
+    selector
+  );
+
+async function waitFor(check, ms = 5000) {
+  const until = Date.now() + ms;
+  for (;;) {
+    const value = await check();
+    if (value) return value;
+    if (Date.now() > until) return null;
+    await sleep(60);
   }
-  return false;
 }
 
 const results = [];
-
-/** Save a checkpoint after `prepare`, reload, click it, and check where the passage ends up. */
-async function scenario(label, name, prepare, {slow = false, forget = []} = {}) {
-  if (ONLY && !label.includes(ONLY)) return;
-  if (QUICK && slow) return console.log(`SKIP ${label} (slow)`);
-  const tab = await browser.newPage();
-  await tab.setViewport({width: 1200, height: 800});
-  await tab.evaluateOnNewDocument(installChromeStub);
-  await tab.goto(`${origin}/${name}`);
-  await tab.evaluate(() => localStorage.clear());
-  await openPanel(tab, name);
-  await tab.evaluate(prepare);
-  await sleep(500);
-  await inPanel(tab, root => root.querySelector('#pick').click());
-  await tab.mouse.click(600, 300);
-  await sleep(300);
-  const mark = await savedMark(tab);
-  const expected = mark.pos.top;
-  const startsAtBox = await startsAtPickedBox(tab, mark);
-  if (forget.length) {
-    // Checkpoints saved before these details were recorded must still work.
-    await tab.evaluate(fields => {
-      const key = 'cp:' + location.href;
-      const marks = JSON.parse(localStorage.getItem(key));
-      for (const field of fields) delete marks[0].pos[field];
-      localStorage.setItem(key, JSON.stringify(marks));
-    }, forget);
+async function scenario(name, run, query = '') {
+  const tab = await newChat(query);
+  await setSettings({enabled: true, minConfidence: 'medium'});
+  let problem = null;
+  try {
+    problem = await run(tab);
+  } catch (error) {
+    problem = error.message;
   }
+  results.push(!problem);
+  console.log(`${problem ? 'FAIL' : 'PASS'} ${name}${problem ? ' — ' + problem : ''}`);
+  await tab.close();
+}
 
-  await openPanel(tab, name);
-  const started = Date.now();
-  await inPanel(tab, root => root.querySelector('.jump').click());
-  const landed = await waitForMessage(tab, /^Back at/);
-  const elapsed = Date.now() - started;
-  await sleep(1800);
-  const actual = await passageTop(tab, mark);
-  const ok = startsAtBox && landed && actual !== null && Math.abs(actual - expected) < TOLERANCE_PX;
-  results.push(ok);
-  console.log(
-    `${ok ? 'PASS' : 'FAIL'} ${label}`.padEnd(34),
-    `expected ${Math.round(expected)}px, got ${actual === null ? 'n/a' : Math.round(actual)}px,`,
-    `${elapsed} ms`
+// ---- scenarios -----------------------------------------------------------------------------
+
+await scenario('an ordinary message goes out with Enter', async tab => {
+  await typeMessage(tab, 'Can you explain how a mutex differs from a semaphore?');
+  await tab.keyboard.press('Enter');
+  if (!(await waitFor(async () => (await sent(tab)).length === 1)))
+    return 'the message was not sent';
+});
+
+await scenario('an ordinary message goes out with the send button', async tab => {
+  await typeMessage(tab, 'Summarise the plot of Hamlet in two sentences.');
+  await tab.click('#send');
+  if (!(await waitFor(async () => (await sent(tab)).length === 1)))
+    return 'the message was not sent';
+});
+
+await scenario('a GitHub token is stopped on Enter, and the cat explains', async tab => {
+  await typeMessage(tab, `deploy fails with token ${GITHUB_TOKEN}, can you look?`);
+  await tab.keyboard.press('Enter');
+  const shown = await waitFor(
+    async () => (await card(tab))?.state === 'blocked' && (await card(tab))
   );
-  await tab.close();
-}
+  if (!shown) return 'no blocked card appeared';
+  if ((await sent(tab)).length) return 'the message was sent anyway';
+  if (shown.cat !== 'sad') return `the cat was "${shown.cat}", wanted sad`;
+  if (!/github/i.test(shown.findings.join(' ')))
+    return 'the finding does not mention GitHub: ' + shown.findings;
+  if (shown.text.includes(GITHUB_TOKEN)) return 'the card shows the whole secret';
+  if (!shown.text.includes('ghp_…')) return 'the card does not show the start of the secret';
+});
 
-/** A checkpoint whose text is gone should end with a clear message, not hang. */
-async function missingPassage() {
-  if (ONLY && !'missing passage'.includes(ONLY)) return;
-  const tab = await browser.newPage();
-  await tab.setViewport({width: 1200, height: 800});
-  await tab.evaluateOnNewDocument(installChromeStub);
-  await tab.goto(`${origin}/static`);
-  await tab.evaluate(() => localStorage.clear());
-  await openPanel(tab, 'static');
-  await inPanel(tab, root => root.querySelector('#pick').click());
-  await tab.mouse.click(600, 300);
-  await sleep(300);
-  await tab.evaluate(() => {
-    const key = 'cp:' + location.href;
-    const marks = JSON.parse(localStorage.getItem(key));
-    marks[0].quote = 'this passage is not on the page at all';
-    localStorage.setItem(key, JSON.stringify(marks));
-  });
-  await openPanel(tab, 'static');
-  const started = Date.now();
-  await inPanel(tab, root => root.querySelector('.jump').click());
-  const gaveUp = await waitForMessage(tab, /^Could not find/, 30);
-  const elapsed = Date.now() - started;
-  results.push(gaveUp);
-  console.log(`${gaveUp ? 'PASS' : 'FAIL'} missing passage`.padEnd(34), `${elapsed} ms`);
-  await tab.close();
-}
+await scenario('a secret is stopped on the send button too', async tab => {
+  await typeMessage(tab, `export ANTHROPIC_API_KEY=${ANTHROPIC_KEY}`);
+  await tab.click('#send');
+  const shown = await waitFor(
+    async () => (await card(tab))?.state === 'blocked' && (await card(tab))
+  );
+  if (!shown) return 'no blocked card appeared';
+  if ((await sent(tab)).length) return 'the message was sent anyway';
+  if (!/anthropic/i.test(shown.findings.join(' '))) return 'the finding does not mention Anthropic';
+});
 
-/** Picking highlights the box under the pointer and saves that box, not the spot that was clicked. */
-async function pickedBox() {
-  if (ONLY && !'picked box'.includes(ONLY)) return;
-  const tab = await browser.newPage();
-  await tab.setViewport({width: 1200, height: 800});
-  await tab.evaluateOnNewDocument(installChromeStub);
-  await tab.goto(`${origin}/static`);
-  await tab.evaluate(() => localStorage.clear());
-  await openPanel(tab, 'static');
-  await tab.evaluate(() => document.getElementById('p150').scrollIntoView({block: 'center'}));
+await scenario('"Edit message" keeps the message and puts the cursor back', async tab => {
+  await typeMessage(tab, `token ${GITHUB_TOKEN}`);
+  await tab.keyboard.press('Enter');
+  await waitFor(async () => (await card(tab))?.state === 'blocked');
+  await clickInCard(tab, '#edit');
   await sleep(300);
-  const box = await tab.evaluate(() => {
-    const rect = document.getElementById('p150').getBoundingClientRect();
-    return {left: rect.left, top: rect.top, width: rect.width, height: rect.height};
-  });
-  await inPanel(tab, root => root.querySelector('#pick').click());
-  // Point at the middle of the paragraph, well away from its first characters.
-  const x = box.left + box.width * 0.7;
-  const y = box.top + box.height * 0.75;
-  await tab.mouse.move(x, y);
+  if ((await sent(tab)).length) return 'the message was sent';
+  if ((await card(tab)).shown) return 'the card is still showing';
+  const text = await tab.evaluate(() => document.getElementById('box').innerText);
+  if (!text.includes(GITHUB_TOKEN)) return 'the message was lost';
+  if (!(await tab.evaluate(() => document.activeElement?.id === 'box')))
+    return 'focus did not return to the box';
+});
+
+await scenario('"Send anyway" sends it on purpose', async tab => {
+  await typeMessage(tab, `this one is a fake: ${GITHUB_TOKEN}`);
+  await tab.keyboard.press('Enter');
+  await waitFor(async () => (await card(tab))?.state === 'blocked');
+  await clickInCard(tab, '#send');
+  if (!(await waitFor(async () => (await sent(tab)).length === 1)))
+    return 'the message was not sent';
+});
+
+await scenario('a fixed message is checked again and goes out', async tab => {
+  await typeMessage(tab, `token ${GITHUB_TOKEN}`);
+  await tab.keyboard.press('Enter');
+  await waitFor(async () => (await card(tab))?.state === 'blocked');
+  await typeMessage(tab, 'token removed, please continue');
   await sleep(200);
-  const outline = await inPanel(tab, root => {
-    const style = root.querySelector('.outline').style;
-    return {
-      left: parseFloat(style.left),
-      top: parseFloat(style.top),
-      width: parseFloat(style.width)
-    };
-  });
-  await tab.mouse.click(x, y);
-  await sleep(300);
-  const mark = await savedMark(tab);
-  const highlighted =
-    Math.abs(outline.left - box.left) < 2 &&
-    Math.abs(outline.top - box.top) < 2 &&
-    Math.abs(outline.width - box.width) < 2;
-  const paragraphStart = await tab.evaluate(() =>
-    document.getElementById('p150').textContent.replace(/\s+/g, ' ').trim().slice(0, 25)
-  );
-  const ok = highlighted && mark.quote.startsWith(paragraphStart);
-  results.push(ok);
-  console.log(
-    `${ok ? 'PASS' : 'FAIL'} picked box`.padEnd(34),
-    `highlight matches box: ${highlighted}, saved from box start: ${mark.quote.startsWith(paragraphStart)}`
-  );
-  await tab.close();
-}
+  if ((await card(tab)).shown) return 'the card stayed up after the message was edited';
+  await tab.keyboard.press('Enter');
+  if (!(await waitFor(async () => (await sent(tab)).length === 1)))
+    return 'the fixed message was not sent';
+});
 
-/** "Delete all" asks for a second click and then removes every checkpoint on the page. */
-async function deleteAll() {
-  if (ONLY && !'delete all'.includes(ONLY)) return;
-  const tab = await browser.newPage();
-  await tab.setViewport({width: 1200, height: 800});
-  await tab.evaluateOnNewDocument(installChromeStub);
-  await tab.goto(`${origin}/static`);
-  await tab.evaluate(() => localStorage.clear());
-  await openPanel(tab, 'static');
-  for (const y of [1000, 3000, 5000]) {
-    await tab.evaluate(top => window.scrollTo(0, top), y);
-    await inPanel(tab, root => root.querySelector('#pick').click());
-    await tab.mouse.click(600, 300);
-    await sleep(300);
-  }
-  const rows = () => inPanel(tab, root => root.querySelectorAll('.mark').length);
-  const before = await rows();
-  await inPanel(tab, root => root.querySelector('#clear').click());
-  const afterFirstClick = await rows();
-  const asked = await inPanel(tab, root => root.querySelector('#clear .orb-label').textContent);
-  await inPanel(tab, root => root.querySelector('#clear').click());
-  await sleep(300);
-  const after = await rows();
-  const hidden = await inPanel(tab, root => root.querySelector('#clear').disabled);
-  const stored = await tab.evaluate(
-    () => JSON.parse(localStorage.getItem('cp:' + location.href) || '[]').length
+await scenario('a weak password is only low confidence, so it is not stopped', async tab => {
+  await typeMessage(tab, 'db password = "hunter2hunter2"');
+  await tab.keyboard.press('Enter');
+  if (!(await waitFor(async () => (await sent(tab)).length === 1)))
+    return 'the message was stopped';
+});
+
+await scenario('"Everything" also stops low-confidence matches', async tab => {
+  await setSettings({minConfidence: 'low'});
+  await typeMessage(tab, 'db password = "hunter2hunter2"');
+  await tab.keyboard.press('Enter');
+  const shown = await waitFor(
+    async () => (await card(tab))?.state === 'blocked' && (await card(tab))
   );
-  const ok =
-    before === 3 &&
-    afterFirstClick === 3 &&
-    asked === 'Sure?' &&
-    after === 0 &&
-    hidden &&
-    stored === 0;
-  results.push(ok);
-  console.log(
-    `${ok ? 'PASS' : 'FAIL'} delete all`.padEnd(34),
-    `rows ${before} -> ${afterFirstClick} after one click ("${asked}") -> ${after} after two, stored ${stored}`
+  if (!shown) return 'no blocked card appeared';
+  if ((await sent(tab)).length) return 'the message was sent anyway';
+});
+
+await scenario('turning the checks off lets a secret through', async tab => {
+  await setSettings({enabled: false});
+  await typeMessage(tab, `token ${GITHUB_TOKEN}`);
+  await tab.keyboard.press('Enter');
+  if (!(await waitFor(async () => (await sent(tab)).length === 1)))
+    return 'the message was held back';
+});
+
+await scenario('a single-line field is left alone', async tab => {
+  await tab.focus('#rename');
+  await tab.keyboard.type(GITHUB_TOKEN);
+  await tab.keyboard.press('Enter');
+  await sleep(500);
+  if (await card(tab)) return 'the extension reacted to a rename field';
+});
+
+await scenario('a message already scanned while typing goes out with no hold at all', async tab => {
+  await typeMessage(tab, 'How do I reverse a linked list in place?');
+  await sleep(700);
+  await tab.keyboard.press('Enter');
+  if (!(await waitFor(async () => (await sent(tab)).length === 1)))
+    return 'the message was not sent';
+  if (await card(tab)) return 'the card appeared for a message that was already known to be clean';
+});
+
+await scenario('a secret scanned while typing is stopped at once', async tab => {
+  await typeMessage(tab, `token ${GITHUB_TOKEN}`);
+  await sleep(700);
+  await tab.keyboard.press('Enter');
+  const shown = await waitFor(
+    async () => (await card(tab))?.state === 'blocked' && (await card(tab))
   );
-  await tab.close();
-}
+  if (!shown) return 'no blocked card appeared';
+  if ((await sent(tab)).length) return 'the message was sent anyway';
+});
 
-// ---- scenarios ---------------------------------------------------------------------------
+await scenario(
+  'with no send button the box is still guarded, and clean messages still go out',
+  async tab => {
+    await typeMessage(tab, `token ${GITHUB_TOKEN}`);
+    await tab.keyboard.press('Enter');
+    if (!(await waitFor(async () => (await card(tab))?.state === 'blocked')))
+      return 'the secret was not stopped';
+    if ((await sent(tab)).length) return 'the secret was sent';
+    await clickInCard(tab, '#edit');
+    await typeMessage(tab, 'plain question about sorting algorithms');
+    await tab.keyboard.press('Enter');
+    if (!(await waitFor(async () => (await sent(tab)).length === 1)))
+      return 'the clean message was not sent without a send button';
+  },
+  '?nosend'
+);
 
-const scrollWindowTo = y => `window.scrollTo(0, ${y})`;
-const scrollBox = y => `document.getElementById('sc').scrollTop = ${y}`;
+await scenario('Shift+Enter is not treated as a send', async tab => {
+  await typeMessage(tab, `token ${GITHUB_TOKEN}`);
+  await tab.keyboard.down('Shift');
+  await tab.keyboard.press('Enter');
+  await tab.keyboard.up('Shift');
+  await sleep(500);
+  if (await card(tab)) return 'the extension reacted to Shift+Enter';
+});
 
-await scenario('static page', 'static', scrollWindowTo(150 * 72));
-await scenario('layout shifts after load', 'lazyimg', scrollWindowTo(6000));
-await scenario('virtualized list', 'virtual', scrollBox(25000));
-await scenario('chat, recent message', 'chat', scrollBox(600));
 await scenario(
-  'chat, older history to load',
-  'chat',
-  `(async () => {
-    const sc = document.getElementById('sc');
-    for (let i = 0; i < 6; i++) { sc.scrollTop = 0; await new Promise(r => setTimeout(r, 500)); }
-    sc.scrollTop = sc.scrollHeight * 0.2;
-  })()`
+  'a site that handles Enter on the window before the page is still stopped',
+  async tab => {
+    await typeMessage(tab, `token ${GITHUB_TOKEN}`);
+    await tab.keyboard.press('Enter');
+    const shown = await waitFor(
+      async () => (await card(tab))?.state === 'blocked' && (await card(tab))
+    );
+    if (!shown) return 'no blocked card appeared';
+    if ((await sent(tab)).length) return 'the site sent the message before Leakcat could stop it';
+  },
+  '?early'
 );
-await scenario(
-  'text rendered after load',
-  'late',
-  `(async () => {
-    await new Promise(r => setTimeout(r, 5000));
-    document.getElementById('p90').scrollIntoView({block: 'center'});
-  })()`
-);
-await scenario(
-  'lazy turns beside a long sidebar',
-  'lazyturns',
-  `(async () => {
-    const sc = document.getElementById('sc');
-    // Scroll up a screen at a time until turn 40 has rendered, then park it mid-screen.
-    for (let i = 0; i < 400 && !document.querySelector('[data-index="40"] p'); i++) {
-      sc.scrollTop = Math.max(0, sc.scrollTop - 600);
-      await new Promise(r => setTimeout(r, 400));
-    }
-    document.querySelector('[data-index="40"]').scrollIntoView({block: 'center'});
-    await new Promise(r => setTimeout(r, 800));
-  })()`
-);
-await scenario(
-  'lazy turns, scroller not recorded',
-  'lazyturns',
-  `(async () => {
-    const sc = document.getElementById('sc');
-    // Scroll up a screen at a time until turn 40 has rendered, then park it mid-screen.
-    for (let i = 0; i < 400 && !document.querySelector('[data-index="40"] p'); i++) {
-      sc.scrollTop = Math.max(0, sc.scrollTop - 600);
-      await new Promise(r => setTimeout(r, 400));
-    }
-    document.querySelector('[data-index="40"]').scrollIntoView({block: 'center'});
-    await new Promise(r => setTimeout(r, 800));
-  })()`,
-  {forget: ['scroller']}
-);
-await scenario(
-  'lazy turns, nothing recorded',
-  'lazyturns',
-  `(async () => {
-    const sc = document.getElementById('sc');
-    // Scroll up a screen at a time until turn 40 has rendered, then park it mid-screen.
-    for (let i = 0; i < 400 && !document.querySelector('[data-index="40"] p'); i++) {
-      sc.scrollTop = Math.max(0, sc.scrollTop - 600);
-      await new Promise(r => setTimeout(r, 400));
-    }
-    document.querySelector('[data-index="40"]').scrollIntoView({block: 'center'});
-    await new Promise(r => setTimeout(r, 800));
-  })()`,
-  {forget: ['scroller', 'anchors']}
-);
-await scenario(
-  'message drawn 8 s after it appears',
-  'slowturns',
-  `(async () => {
-    // Park turn 40 mid-screen and wait for it to be drawn (it takes a few seconds).
-    document.querySelector('[data-index="40"]').scrollIntoView({block: 'center'});
-    for (let i = 0; i < 200 && !document.querySelector('[data-index="40"] p'); i++)
-      await new Promise(r => setTimeout(r, 200));
-  })()`,
-  {forget: ['scroller']}
-);
-await scenario('6000 paragraphs', 'huge', scrollWindowTo(4000 * 72), {slow: true});
-await scenario(
-  'infinite feed',
-  'feed',
-  `(async () => {
-    for (let i = 0; i < 60; i++) {
-      window.scrollTo(0, document.documentElement.scrollHeight);
-      await new Promise(r => setTimeout(r, 200));
-    }
-    window.scrollTo(0, 1500 * 104);
-  })()`,
-  {slow: true}
-);
-await pickedBox();
-await deleteAll();
-await missingPassage();
+
+await scenario('an empty message does nothing', async tab => {
+  await tab.focus('#box');
+  await tab.keyboard.press('Enter');
+  await sleep(400);
+  if (await card(tab)) return 'a card appeared for an empty message';
+});
+
+await scenario('scanning is quick once the engine is warm', async tab => {
+  await typeMessage(tab, 'warm up the engine');
+  await tab.keyboard.press('Enter');
+  await waitFor(async () => (await sent(tab)).length === 1);
+  const text = ('Here is some code and prose to read through. '.repeat(40) + '\n').repeat(40);
+  await typeMessage(tab, text);
+  const began = Date.now();
+  await tab.keyboard.press('Enter');
+  if (!(await waitFor(async () => (await sent(tab)).length === 2)))
+    return 'the long message was not sent';
+  const took = Date.now() - began;
+  console.log(`     (a ${text.length}-character message took ${took} ms to scan and send)`);
+  if (took > 2500) return `too slow: ${took} ms`;
+});
 
 await browser.close();
-server.close();
 const failed = results.filter(ok => !ok).length;
 console.log(failed ? `\n${failed} of ${results.length} failed` : `\nAll ${results.length} passed`);
 process.exit(failed ? 1 : 0);

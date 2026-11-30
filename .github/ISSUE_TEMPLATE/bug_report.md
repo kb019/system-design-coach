@@ -1,20 +1,21 @@
 ---
 name: Bug report
-about: A checkpoint didn't come back, or something else isn't working
+about: A secret got through, a harmless message was stopped, or the cat did not react
 labels: bug
 ---
 
-**Site or page**
-A link if it's public, otherwise the name of the site.
-
 **What happened**
-Pick one, or describe it: it landed in the wrong place / it said "could not find it" / nothing
-happened / something else.
+Pick one, or describe it: a secret was not caught / a harmless message was stopped / the cat did
+not react at all / something else.
 
-**Where you picked the point**
-A sentence or two about the passage you clicked.
+**Site**
+For example claude.ai or chatgpt.com, and whether you pressed Enter or clicked the send button.
 
-**What you did to go back**
-For example: reloaded the page and clicked the checkpoint.
+**The text**
+What you typed, with any secret replaced by a fake one of the same shape. Please never paste a real
+credential here.
 
-**Chrome version and Checkpointer version**
+**The rule**
+If the card named one (for example "Github pat"), which one.
+
+**Chrome version and Leakcat version**

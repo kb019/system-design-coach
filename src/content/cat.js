@@ -1,7 +1,7 @@
 (() => {
-  if (globalThis.CheckpointCat) return;
+  if (globalThis.LeakcatCat) return;
   // The mascot drawing. `@@` is replaced with the root class so one drawing serves the panel and the roaming cat.
-  globalThis.CheckpointCat = {
+  globalThis.LeakcatCat = {
     svg: `
       <svg class="@@" viewBox="0 0 80 72" aria-hidden="true">
         <defs>

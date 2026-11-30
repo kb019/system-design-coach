@@ -9,3 +9,4 @@ checkpointer-*/
 # Chrome Web Store listing images
 store/
 *.webp
+engine/target/

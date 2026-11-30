@@ -1,63 +1,42 @@
-let queue = Promise.resolve();
-const keyFor = url => 'page:' + url;
-chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (!sender.tab || message?.type !== 'checkpoint-store') return;
-  const key = keyFor(sender.tab.url || message.url);
-  queue = queue
-    .catch(() => {})
-    .then(async () => {
-      const data = await chrome.storage.local.get(key);
-      let marks = data[key] || [];
-      if (message.operation === 'add') {
-        const mark = message.mark;
-        if (
-          !mark ||
-          typeof mark.id !== 'string' ||
-          typeof mark.quote !== 'string' ||
-          mark.quote.length > 500
-        )
-          throw new Error('Invalid checkpoint.');
-        if (marks.length >= 100)
-          throw new Error('This page has 100 checkpoints. Delete one to add another.');
-        marks.push(mark);
-      } else if (message.operation === 'delete')
-        marks = marks.filter(mark => mark.id !== message.id);
-      else if (message.operation === 'clear') marks = [];
-      else if (message.operation === 'rename')
-        marks = marks.map(mark =>
-          mark.id === message.id ? {...mark, label: String(message.label).slice(0, 100)} : mark
-        );
-      else if (message.operation !== 'list') throw new Error('Unknown operation.');
-      if (message.operation !== 'list') {
-        if (marks.length) await chrome.storage.local.set({[key]: marks});
-        else await chrome.storage.local.remove(key);
-      }
-      reply({marks});
-    })
-    .catch(error => reply({error: error.message}));
-  return true;
-});
-// Put the panel into a tab (injecting its scripts the first time) and tell it what to do.
-// The scripts and their order are listed in src/content/files.json.
-async function showPanel(tabId, type) {
-  const files = await (await fetch(chrome.runtime.getURL('src/content/files.json'))).json();
-  await chrome.scripting.executeScript({target: {tabId}, files});
-  await chrome.tabs.sendMessage(tabId, {type});
+// The service worker. It owns the scanning engine (Rust compiled to WebAssembly) and answers the
+// pages' requests to check a message. The engine runs here, not in the page, so the sites' own
+// content security policies cannot get in its way and no page script can reach it.
+import init, {Engine} from './engine/leakcat_engine.js';
+
+// Longer messages are checked up to this many characters, and the person is told.
+const MAX_CHARS = 1_000_000;
+
+let engine;
+function load() {
+  engine ??= (async () => {
+    await init({module_or_path: chrome.runtime.getURL('src/engine/leakcat_engine_bg.wasm')});
+    return new Engine();
+  })().catch(error => {
+    engine = undefined; // try again next time instead of staying broken
+    throw error;
+  });
+  return engine;
 }
-// The toolbar popup asks for the panel to be opened.
+
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (sender.tab || message?.type !== 'checkpoint-show-panel') return;
-  showPanel(message.tabId, 'checkpoint-open')
-    .then(() => reply({ok: true}))
-    .catch(error => reply({error: error.message}));
-  return true;
-});
-chrome.commands.onCommand.addListener(async command => {
-  if (command !== 'toggle-checkpointer') return;
-  try {
-    const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
-    await showPanel(tab.id, 'checkpoint-toggle');
-  } catch (error) {
-    console.warn('Checkpointer cannot open on this page:', error.message);
+  if (message?.type === 'leakcat-scan') {
+    // Only the pages this extension is injected into may ask.
+    if (!sender.tab || typeof message.text !== 'string') return;
+    const truncated = message.text.length > MAX_CHARS;
+    load()
+      .then(scanner => {
+        const text = truncated ? message.text.slice(0, MAX_CHARS) : message.text;
+        reply({findings: JSON.parse(scanner.scan(text)), truncated});
+      })
+      .catch(error => reply({error: 'The scanner could not start: ' + error.message}));
+    return true;
+  }
+  if (message?.type === 'leakcat-info') {
+    load()
+      .then(scanner =>
+        reply({rules: scanner.ruleCount(), skipped: JSON.parse(scanner.skipped()).length})
+      )
+      .catch(error => reply({error: error.message}));
+    return true;
   }
 });

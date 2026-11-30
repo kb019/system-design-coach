@@ -2,7 +2,7 @@
 // `--`) that the panel and the toolbar popup read. This file is injected into pages with the rest of
 // the panel and is also loaded by the popup, so it only depends on the extension's storage.
 (() => {
-  if (globalThis.CheckpointThemes) return;
+  if (globalThis.LeakcatThemes) return;
 
   const STORAGE_KEY = 'theme';
 
@@ -177,7 +177,7 @@
 
   const byId = id => THEMES.find(theme => theme.id === id) || THEMES[0];
 
-  globalThis.CheckpointThemes = {
+  globalThis.LeakcatThemes = {
     list: THEMES,
     defaultId: THEMES[0].id,
     // Write a theme's colours onto an element (the panel's host, or the popup's root). Returns the id

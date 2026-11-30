@@ -1,16 +1,16 @@
 {
-  "name": "checkpointer",
-  "version": "1.0.2",
+  "name": "leakcat",
+  "version": "0.1.0",
   "private": true,
-  "description": "Chrome extension that bookmarks passages in long pages and takes you back to them.",
+  "description": "Chrome extension that checks messages for secrets, using Betterleaks rules compiled to WebAssembly, before they are sent to Claude or ChatGPT.",
   "license": "MIT",
   "author": "Bhargav Kodali",
   "scripts": {
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "node --test tests/background.test.cjs",
+    "build:engine": "node scripts/build-engine.mjs",
+    "test:engine": "cargo test --manifest-path engine/Cargo.toml",
     "test:e2e": "node tests/e2e.mjs",
-    "test:e2e:quick": "node tests/e2e.mjs --quick"
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "prettier": "^3.10.1",

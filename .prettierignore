@@ -3,3 +3,6 @@ dist
 store
 checkpointer-*/
 package-lock.json
+engine/target
+engine/rules
+src/engine

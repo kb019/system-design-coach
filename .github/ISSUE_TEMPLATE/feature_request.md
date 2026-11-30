@@ -1,9 +1,9 @@
 ---
 name: Feature request
-about: An idea for something Checkpointer could do
+about: An idea for something Leakcat could do
 labels: enhancement
 ---
 
-**What would you like to do?**
+**What would you like it to do?**
 
-**How do you do it today, and what's annoying about that?**
+**How do you handle it today, and what is annoying about that?**
