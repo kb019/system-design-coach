@@ -1,6 +1,6 @@
 ---
 name: system-design-coach
-description: Interactive system design coach with a live whiteboard. Opens a browser canvas where the user draws an architecture diagram, then reviews it, scores it, annotates problems and proposes corrections the user can apply in one click. Use whenever the user wants to learn, practice or prepare for system design (interviews or real work), asks for a mock system design interview, or wants feedback on an architecture they want to draw.
+description: Interactive system design coach with a live whiteboard. Opens a browser canvas where the user draws an architecture diagram, then reviews it, scores it, annotates problems and proposes corrections the user can apply in one click. Use whenever the user wants to learn, practice or prepare for system design (interviews or real work), asks for a mock system design interview, or wants feedback on an architecture they want to draw. Also use when the user wants to uninstall or remove the system design coach.
 ---
 
 # System Design Coach
@@ -109,10 +109,20 @@ After the final review:
    problem choice and your focus toward past weak spots. Say so in one line.
 3. The server can be left running or stopped: `python3 scripts/server.py --dir <session-dir> --stop`.
 
+## Uninstall
+
+If the user asks to uninstall or remove the coach, first ask one question: keep or delete
+their saved sessions and progress in `~/.system-design-coach/` (say how many sessions there
+are; `python3 scripts/uninstall.py --dry-run` shows it). Then run
+`python3 scripts/uninstall.py --keep-sessions` or `--delete-sessions` to match their answer.
+It stops running boards, keeps or deletes the data, and removes the skill. A linked install
+loses only the link. Tell them to restart Claude Code.
+
 ## Files
 - `scripts/server.py`: local canvas server (127.0.0.1 only, stdlib only).
 - `scripts/wait_for_submission.py`: blocks for the next submission, prints it as text.
 - `scripts/validate_review.py`: checks `review.json` against the latest submission.
+- `scripts/uninstall.py`: stops boards, keeps or deletes saved sessions, removes the skill.
 - `assets/canvas.html`: the whiteboard app.
 - `references/rubric.md`: scoring dimensions, common mistakes, hint ladder.
 - `references/problems.md`: problem bank with scale numbers and what a strong answer has.

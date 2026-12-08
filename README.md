@@ -57,6 +57,19 @@ To update it later:
 git -C ~/.claude/skills/system-design-coach pull
 ```
 
+### Uninstall
+
+Ask Claude to **"uninstall the system design coach"**. It asks whether to keep or delete your saved sessions and
+progress, then stops any running board and removes the skill. You can also run it yourself:
+
+```bash
+python3 ~/.claude/skills/system-design-coach/scripts/uninstall.py                    # asks you
+python3 ~/.claude/skills/system-design-coach/scripts/uninstall.py --delete-sessions  # or --keep-sessions
+```
+
+Sessions live in `~/.system-design-coach/`, outside the skill folder, so deleting the skill folder by hand keeps them.
+If you linked the skill folder instead of cloning it, uninstalling removes only the link.
+
 ## Quick start
 
 ### Start a session
@@ -217,6 +230,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | `scripts/wait_for_submission.py` | waits for a submission and prints it as text |
 | `scripts/validate_review.py` | checks `review.json` |
 | `scripts/sdlib.py` | shared helpers and the list of node types |
+| `scripts/uninstall.py` | keeps or deletes saved sessions, then removes the skill |
 | `references/` | rubric, problem bank, and the `review.json` and `cloud.json` formats |
 
 To test a change to the board, drive the canvas with Playwright (headless Chromium), write a sample `review.json` into
