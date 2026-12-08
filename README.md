@@ -13,6 +13,8 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a></p>
+
 # System Design Coach
 
 **A system design coach with a live whiteboard, built as a Claude Code skill.**
@@ -249,8 +251,8 @@ the session folder, screenshot both themes, and check the page logs no errors. I
 ## Contributing
 
 Issues and pull requests are welcome, including new practice problems. See [CONTRIBUTING.md](CONTRIBUTING.md) for
-how to set up, the ground rules and how to test a change, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). To report a
-security problem privately, see [SECURITY.md](SECURITY.md).
+how to set up, the ground rules and how to test a change. To report a security problem privately, see
+[SECURITY.md](SECURITY.md).
 
 ## License
 
