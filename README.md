@@ -242,7 +242,6 @@ the session folder, screenshot both themes, and check the page logs no errors. I
 - **Repo mode.** Claude maps your real codebase into a diagram, with a `file:line` reference on every component. You
   draw the system from memory, and Claude redlines the differences.
 - **Real cloud pricing.** Use the AWS Pricing MCP server or Infracost instead of rough estimates.
-- **Mixed cloud.** Include cross-cloud data transfer cost and latency, and redline splits that don't pay off.
 
 ## Contributing
 
