@@ -11,7 +11,7 @@ NODE_TYPES = {
     "queue": "Message queue", "stream": "Event stream", "cron": "Scheduler",
     "external": "External service", "note": "Note",
 }
-DATA_DIR_NAME = ".system-design-coach"  # sessions and progress.md live in ~/<this>
+DATA_DIR_NAME = ".system-design-coach"  # one folder per session, each with its progress.md, in ~/<this>
 STORAGE = {"sql", "nosql", "cache", "blob", "search"}
 ENTRY = {"client", "mobile", "external", "cron"}
 NOTE_TITLES = {

@@ -116,7 +116,7 @@ is an edit to your diagram that you can preview, apply or ignore.
 | Corrections | "you should add a queue" | a previewed change (green added, red removed), applied in one click and undoable |
 | Scoring | a gut feeling | 1–4 on eight rubric dimensions, with what each score looks like |
 | Coaching style | one fixed style | **learn** asks before it tells and gives hints; **interview** probes like an interviewer and holds suggestions until the end |
-| Over time | starts from zero each time | `progress.md` records scores and weak spots, and the next session targets them |
+| Over time | starts from zero each time | each session's `progress.md` records scores and weak spots, and later sessions target them |
 
 ## The board
 
@@ -171,6 +171,7 @@ files in `~/.system-design-coach/<date>-<slug>/`, so you can read, diff or keep 
 | `submission.json` | the canvas | each Hint, Review or Finish, versioned, with every version kept in `history/` |
 | `review.json` | Claude | annotations, scores, suggested changes and, at the end, a reference diagram |
 | `cloud.json` | Claude | optional per-cloud service mapping, costs and annotations |
+| `progress.md` | Claude | after Finish: this session's scores, weak spots and what to practise next |
 
 Before Claude reviews, `wait_for_submission.py` runs quick heuristic checks: isolated components, clients talking
 straight to a database, components nothing can reach, and databases with no replication mentioned. Claude treats these

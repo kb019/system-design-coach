@@ -68,7 +68,7 @@ def main():
 
     data_dir = Path.home() / DATA_DIR_NAME
     sessions = [p for p in data_dir.glob("*") if p.is_dir()] if data_dir.is_dir() else []
-    has_progress = (data_dir / "progress.md").is_file()
+    has_progress = any(data_dir.glob("*/progress.md"))
     install = find_install()
 
     delete = args.delete_sessions

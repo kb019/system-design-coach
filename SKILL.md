@@ -103,10 +103,12 @@ repo. Validate it, and never create cloud resources unless the user explicitly s
 ## 3. Wrap up
 
 After the final review:
-1. Append a short entry to `~/.system-design-coach/progress.md`: date, problem, level,
-   mode, scores per dimension, the 2–3 weak spots and what to practise next.
-2. At the start of a later session, read `progress.md` (if it exists) and steer the
-   problem choice and your focus toward past weak spots. Say so in one line.
+1. Write `progress.md` in the session folder: date, problem, level, mode, scores per
+   dimension, the 2–3 weak spots and what to practise next. Keep it short.
+2. At the start of a later session, read the `progress.md` of the 3–5 most recent sessions
+   in `~/.system-design-coach/` (folder names start with the date, so sort by name), if any,
+   and steer the problem choice and your focus toward weak spots that keep coming back.
+   Say so in one line.
 3. The server can be left running or stopped: `python3 scripts/server.py --dir <session-dir> --stop`.
 
 ## Uninstall

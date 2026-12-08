@@ -157,6 +157,7 @@ Claude 会和你确定题目、级别（初级到 staff）和模式，在 `http:
 | `submission.json` | 画布 | 每次 Hint、Review 或 Finish 的提交，带版本号，所有版本都保存在 `history/` |
 | `review.json` | Claude | 批注、评分、修改建议，以及最后的参考架构图 |
 | `cloud.json` | Claude | 可选：各云的服务映射、费用和批注 |
+| `progress.md` | Claude | 按下 Finish 后写入：本次练习的评分、薄弱点和接下来要练习的内容 |
 
 在 Claude 评审之前，`wait_for_submission.py` 会做一些快速的启发式检查：孤立的组件、客户端直连数据库、无法到达的组件，以及没有提到副本的数据库。Claude 把这些当作需要核实的线索，而不是结论。写完评审后，`validate_review.py` 会在白板显示之前检查每个 id、严重程度、评分和修改操作。
 

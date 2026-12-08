@@ -182,6 +182,7 @@ planos en `~/.system-design-coach/<fecha>-<nombre>/`, así que puedes leer, comp
 | `submission.json` | el lienzo | cada Hint, Review o Finish, con versión, y todas las versiones guardadas en `history/` |
 | `review.json` | Claude | anotaciones, puntuaciones, cambios sugeridos y, al final, un diagrama de referencia |
 | `cloud.json` | Claude | opcional: correspondencia de servicios por nube, costes y anotaciones |
+| `progress.md` | Claude | tras Finish: las puntuaciones de la sesión, los puntos débiles y qué practicar después |
 
 Antes de la revisión, `wait_for_submission.py` hace comprobaciones heurísticas rápidas: componentes aislados, clientes que
 hablan directamente con una base de datos, componentes inalcanzables y bases de datos sin replicación mencionada. Claude

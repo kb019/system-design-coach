@@ -178,6 +178,7 @@ bruts dans `~/.system-design-coach/<date>-<nom>/` : vous pouvez tout lire, compa
 | `submission.json` | le canevas | chaque Hint, Review ou Finish, versionné, toutes les versions étant gardées dans `history/` |
 | `review.json` | Claude | annotations, notes, modifications suggérées et, à la fin, un schéma de référence |
 | `cloud.json` | Claude | facultatif : correspondance des services par cloud, coûts et annotations |
+| `progress.md` | Claude | après Finish : les notes de la séance, les points faibles et quoi travailler ensuite |
 
 Avant la revue, `wait_for_submission.py` lance des vérifications heuristiques rapides : composants isolés, clients qui
 parlent directement à une base de données, composants inaccessibles, et bases sans réplication mentionnée. Claude les

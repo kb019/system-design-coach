@@ -4,6 +4,8 @@
 
 - Split the board from one `canvas.html` into `assets/board/`: `index.html`, five stylesheets
   and fourteen scripts, with a guide to the files. No change to how the board looks or works.
+- Progress notes are saved per session (`<session>/progress.md`) 
+  New sessions read the most recent few.
 
 ## 2026-12-08
 

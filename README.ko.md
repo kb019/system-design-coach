@@ -157,6 +157,7 @@ Claude가 문제, 레벨(주니어부터 스태프까지), 모드를 함께 정�
 | `submission.json` | 캔버스 | Hint, Review, Finish를 누를 때마다의 제출. 버전이 매겨지고 모든 버전이 `history/`에 저장됨 |
 | `review.json` | Claude | 주석, 점수, 수정 제안, 마지막에는 참고 구성도 |
 | `cloud.json` | Claude | 선택 사항: 클라우드별 서비스 매핑, 비용, 주석 |
+| `progress.md` | Claude | Finish 후 작성: 이번 세션의 점수, 약점, 다음에 연습할 것 |
 
 Claude가 리뷰하기 전에 `wait_for_submission.py`가 간단한 휴리스틱 검사를 합니다. 고립된 컴포넌트, 클라이언트에서 데이터베이스로의 직접 연결, 어디서도 도달할 수 없는 컴포넌트, 복제 언급이 없는 데이터베이스 등입니다. Claude는 이를 결론이 아니라 확인할 단서로 다룹니다. 리뷰를 작성한 뒤에는 `validate_review.py`가 모든 ID, 심각도, 점수, 변경 작업을 확인한 다음에야 보드에 표시됩니다.
 
