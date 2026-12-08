@@ -10,6 +10,7 @@
   <a href="scripts/server.py"><img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8+-3A78FF?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="#development"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-3DDC97?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="assets/canvas.html"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
 # System Design Coach
@@ -25,7 +26,7 @@ commit to a design and let it be marked up: the more you put down (estimates, AP
 review.
 
 [Quick start](#quick-start) · [The idea](#the-idea) · [The board](#the-board) · [How it works](#how-it-works) ·
-[Problem bank](#problem-bank) · [Security](#security) · [Roadmap](#roadmap)
+[Problem bank](#problem-bank) · [Security](#security) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
 > Early version. **The board runs locally** on `127.0.0.1` and stores every session as plain JSON in
 > `~/.system-design-coach/`. Expect the board, the problem bank and the review format to keep changing.
@@ -212,6 +213,8 @@ The board is a local tool. It binds to `127.0.0.1` only, and it only reads and w
 - In the cloud view, Claude writes starter code to your repo only when you ask, and never creates or changes cloud
   resources on its own.
 
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 ## Development
 
 ```bash
@@ -245,4 +248,10 @@ the session folder, screenshot both themes, and check the page logs no errors. I
 
 ## Contributing
 
-Issues and pull requests are welcome. For a change to the board, include screenshots of both themes.
+Issues and pull requests are welcome, including new practice problems. See [CONTRIBUTING.md](CONTRIBUTING.md) for
+how to set up, the ground rules and how to test a change, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). To report a
+security problem privately, see [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

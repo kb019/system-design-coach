@@ -1,0 +1,15 @@
+# Changelog
+
+## Unreleased
+
+## 2026-12-08
+
+First public release.
+
+- Live whiteboard with blueprint and paper themes, 18 component types, notes, and undo and redo.
+- Reviews with comments pinned to components, redlines, a 1–4 scorecard, and suggested
+  changes you can preview and apply in one click.
+- Learn and interview modes, hints, a final review with a reference solution, and progress
+  tracking across sessions.
+- Cloud view: the design mapped to AWS, Google Cloud and Azure services with rough costs.
+- Uninstall that asks whether to keep or delete saved sessions.
