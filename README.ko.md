@@ -9,7 +9,7 @@
   <a href="SKILL.md"><img alt="Claude Code skill" src="https://img.shields.io/badge/claude_code-skill-FFC94D?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="scripts/server.py"><img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8+-3A78FF?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="#development"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-3DDC97?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="assets/canvas.html"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="assets/board/"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -211,7 +211,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | 경로 | 역할 |
 |---|---|
 | `SKILL.md` | Claude가 세션을 진행할 때 따르는 지침 |
-| `assets/canvas.html` | 보드 전체: 순수 JS와 SVG로 된 파일 하나 |
+| `assets/board/` | 보드: `index.html`, `css/`의 스타일, `js/`의 스크립트(안의 README 참고) |
 | `scripts/server.py` | 로컬 서버와 JSON API |
 | `scripts/wait_for_submission.py` | 제출을 기다렸다가 텍스트로 출력 |
 | `scripts/validate_review.py` | `review.json` 검사 |
@@ -219,7 +219,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | `scripts/uninstall.py` | 저장된 세션을 남기거나 지운 뒤 스킬 제거 |
 | `references/` | 평가 기준, 문제 모음, `review.json`과 `cloud.json` 형식 |
 
-보드 변경을 테스트하려면 Playwright(헤드리스 Chromium)로 캔버스를 조작하고, 세션 폴더에 예시 `review.json`을 쓰고, 두 테마의 스크린샷을 찍은 뒤 페이지에 오류가 없는지 확인하세요. 컴포넌트 유형을 추가할 때는 `scripts/sdlib.py`의 `NODE_TYPES`와 `assets/canvas.html`의 `TYPES` 양쪽에 추가해야 합니다. 두 목록은 항상 같아야 합니다.
+보드 변경을 테스트하려면 Playwright(헤드리스 Chromium)로 캔버스를 조작하고, 세션 폴더에 예시 `review.json`을 쓰고, 두 테마의 스크린샷을 찍은 뒤 페이지에 오류가 없는지 확인하세요. 컴포넌트 유형을 추가할 때는 `scripts/sdlib.py`의 `NODE_TYPES`와 `assets/board/js/catalog.js`의 `TYPES` 양쪽에 추가해야 합니다. 두 목록은 항상 같아야 합니다.
 
 <a id="roadmap"></a>
 ## 로드맵

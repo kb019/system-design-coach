@@ -9,7 +9,7 @@
   <a href="SKILL.md"><img alt="Claude Code skill" src="https://img.shields.io/badge/claude_code-skill-FFC94D?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="scripts/server.py"><img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8+-3A78FF?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="#development"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-3DDC97?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="assets/canvas.html"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="assets/board/"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -211,7 +211,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | 路径 | 用途 |
 |---|---|
 | `SKILL.md` | Claude 运行一次练习时遵循的说明 |
-| `assets/canvas.html` | 整个白板：一个文件，原生 JS 和 SVG |
+| `assets/board/` | 白板：`index.html`、`css/` 中的样式和 `js/` 中的脚本（见其中的 README） |
 | `scripts/server.py` | 本地服务器和 JSON API |
 | `scripts/wait_for_submission.py` | 等待提交，并以文本形式打印 |
 | `scripts/validate_review.py` | 检查 `review.json` |
@@ -219,7 +219,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | `scripts/uninstall.py` | 保留或删除已保存的练习记录，然后移除本技能 |
 | `references/` | 评分标准、题库，以及 `review.json` 和 `cloud.json` 的格式 |
 
-要测试白板的改动，可以用 Playwright（无头 Chromium）驱动画布，在练习文件夹中写入一份示例 `review.json`，为两种主题截图，并确认页面没有报错。如果新增组件类型，要同时加到 `scripts/sdlib.py` 的 `NODE_TYPES` 和 `assets/canvas.html` 的 `TYPES` 中：两份列表必须一致。
+要测试白板的改动，可以用 Playwright（无头 Chromium）驱动画布，在练习文件夹中写入一份示例 `review.json`，为两种主题截图，并确认页面没有报错。如果新增组件类型，要同时加到 `scripts/sdlib.py` 的 `NODE_TYPES` 和 `assets/board/js/catalog.js` 的 `TYPES` 中：两份列表必须一致。
 
 <a id="roadmap"></a>
 ## 路线图

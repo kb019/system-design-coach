@@ -123,7 +123,7 @@ loses only the link. Tell them to restart Claude Code.
 - `scripts/wait_for_submission.py`: blocks for the next submission, prints it as text.
 - `scripts/validate_review.py`: checks `review.json` against the latest submission.
 - `scripts/uninstall.py`: stops boards, keeps or deletes saved sessions, removes the skill.
-- `assets/canvas.html`: the whiteboard app.
+- `assets/board/`: the whiteboard app (HTML, CSS and JS; its README maps the files).
 - `references/rubric.md`: scoring dimensions, common mistakes, hint ladder.
 - `references/problems.md`: problem bank with scale numbers and what a strong answer has.
 - `references/review-format.md`: the `review.json` schema and change operations.

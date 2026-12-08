@@ -9,7 +9,7 @@
   <a href="SKILL.md"><img alt="Claude Code skill" src="https://img.shields.io/badge/claude_code-skill-FFC94D?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="scripts/server.py"><img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8+-3A78FF?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="#development"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-3DDC97?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="assets/canvas.html"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="assets/board/"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -245,7 +245,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | Ruta | Función |
 |---|---|
 | `SKILL.md` | las instrucciones que sigue Claude para llevar una sesión |
-| `assets/canvas.html` | toda la pizarra: JS sin frameworks y SVG en un solo archivo |
+| `assets/board/` | la pizarra: `index.html`, estilos en `css/` y scripts en `js/` (ver su README) |
 | `scripts/server.py` | servidor local y API JSON |
 | `scripts/wait_for_submission.py` | espera un envío y lo muestra como texto |
 | `scripts/validate_review.py` | comprueba `review.json` |
@@ -255,7 +255,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 
 Para probar un cambio en la pizarra, maneja el lienzo con Playwright (Chromium sin interfaz), escribe un `review.json` de
 ejemplo en la carpeta de la sesión, haz capturas de ambos temas y comprueba que la página no muestra errores. Si añades un
-tipo de componente, añádelo tanto a `NODE_TYPES` en `scripts/sdlib.py` como a `TYPES` en `assets/canvas.html`: las dos
+tipo de componente, añádelo tanto a `NODE_TYPES` en `scripts/sdlib.py` como a `TYPES` en `assets/board/js/catalog.js`: las dos
 listas deben coincidir.
 
 <a id="roadmap"></a>

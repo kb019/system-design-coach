@@ -9,7 +9,7 @@
   <a href="SKILL.md"><img alt="Claude Code skill" src="https://img.shields.io/badge/claude_code-skill-FFC94D?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="scripts/server.py"><img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8+-3A78FF?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="#development"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-3DDC97?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="assets/canvas.html"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="assets/board/"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -211,7 +211,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | パス | 役割 |
 |---|---|
 | `SKILL.md` | Claude がセッションを進めるときに従う手順 |
-| `assets/canvas.html` | ボード全体。素の JS と SVG の 1 ファイル |
+| `assets/board/` | ボード：`index.html`、`css/` のスタイル、`js/` のスクリプト（中の README を参照） |
 | `scripts/server.py` | ローカルサーバーと JSON API |
 | `scripts/wait_for_submission.py` | 提出を待ち、テキストで表示 |
 | `scripts/validate_review.py` | `review.json` をチェック |
@@ -219,7 +219,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | `scripts/uninstall.py` | 保存したセッションを残すか消すかしてから、スキルを削除 |
 | `references/` | 評価基準、問題集、`review.json` と `cloud.json` の形式 |
 
-ボードの変更をテストするには、Playwright（ヘッドレス Chromium）でキャンバスを操作し、セッションフォルダにサンプルの `review.json` を書き、両方のテーマでスクリーンショットを撮って、ページにエラーが出ていないことを確認します。コンポーネント種別を追加するときは、`scripts/sdlib.py` の `NODE_TYPES` と `assets/canvas.html` の `TYPES` の両方に追加してください。2 つの一覧は一致している必要があります。
+ボードの変更をテストするには、Playwright（ヘッドレス Chromium）でキャンバスを操作し、セッションフォルダにサンプルの `review.json` を書き、両方のテーマでスクリーンショットを撮って、ページにエラーが出ていないことを確認します。コンポーネント種別を追加するときは、`scripts/sdlib.py` の `NODE_TYPES` と `assets/board/js/catalog.js` の `TYPES` の両方に追加してください。2 つの一覧は一致している必要があります。
 
 <a id="roadmap"></a>
 ## ロードマップ

@@ -9,7 +9,7 @@
   <a href="SKILL.md"><img alt="Claude Code skill" src="https://img.shields.io/badge/claude_code-skill-FFC94D?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="scripts/server.py"><img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8+-3A78FF?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="#development"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-3DDC97?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="assets/canvas.html"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="assets/board/"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -230,7 +230,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | Path | Purpose |
 |---|---|
 | `SKILL.md` | instructions Claude follows to run a session |
-| `assets/canvas.html` | the whole board: vanilla JS and SVG in one file |
+| `assets/board/` | the board: `index.html`, styles in `css/`, scripts in `js/` (see its README) |
 | `scripts/server.py` | local server and JSON API |
 | `scripts/wait_for_submission.py` | waits for a submission and prints it as text |
 | `scripts/validate_review.py` | checks `review.json` |
@@ -240,7 +240,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 
 To test a change to the board, drive the canvas with Playwright (headless Chromium), write a sample `review.json` into
 the session folder, screenshot both themes, and check the page logs no errors. If you add a node type, add it to both
-`NODE_TYPES` in `scripts/sdlib.py` and `TYPES` in `assets/canvas.html`: the two lists must match.
+`NODE_TYPES` in `scripts/sdlib.py` and `TYPES` in `assets/board/js/catalog.js`: the two lists must match.
 
 ## Roadmap
 

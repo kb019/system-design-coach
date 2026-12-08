@@ -1,0 +1,83 @@
+/* The coach panel on the right: tabs, panes, feedback, cloud tab and composer, plus the toast. */
+/* side panel */
+#side{background:var(--panel);border-left:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+#composer{border-top:1px solid var(--rule);padding:12px 16px 16px}
+#composer #status{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-bottom:9px;min-height:18px}
+#msg{resize:none;min-height:48px;max-height:140px;padding:10px 12px;border-radius:10px}
+.crow{display:flex;gap:6px;margin-top:9px;align-items:center}
+.crow .grow{flex:1}
+.crow .primary{padding:7px 16px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.dot.on{background:var(--good);box-shadow:0 0 0 3px rgba(79,212,154,.18)}
+.spin{width:12px;height:12px;border:2px solid var(--rule-strong);border-top-color:var(--signal);border-radius:50%;animation:sp .9s linear infinite;display:none}
+.waiting .spin{display:inline-block}.waiting .dot{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.coachhead{display:flex;gap:11px;align-items:center;margin-bottom:10px}
+.av{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--signal) 18%,transparent);display:flex;align-items:center;justify-content:center;flex:none}
+.coachhead b{display:block;font-size:16px;font-weight:600;line-height:1.2}
+.coachhead span{font-size:12.5px;color:var(--muted)}
+.stages{list-style:none;padding:0;margin:8px 0 0}
+.stages li{display:flex;align-items:center;gap:10px;padding:6px 0;color:var(--muted)}
+.stages li.done{color:var(--ink)}
+.stages i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--rule-strong);flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;color:var(--signal-ink)}
+.stages li.done i{background:var(--signal);border-color:var(--signal)}
+.tabs{display:flex;gap:2px;margin:14px 14px 0;padding:3px;background:var(--panel-2);border-radius:8px}
+.tab{flex:1;border:none;border-radius:6px;padding:6px 4px;color:var(--muted);font-weight:500;font-size:13px;position:relative}
+.tab:hover{background:transparent;color:var(--ink)}
+.tab.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tab .pip{position:absolute;top:5px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--red);display:none}
+.tab .pip.show{display:block}
+.pane{display:none;overflow:auto;padding:16px 18px 40px;flex:1}
+.pane.on{display:block}
+.pane h3{margin:0 0 6px;font-size:19px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.pane h4{margin:22px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.pane ul{margin:4px 0;padding-left:18px}
+.pane li{margin:3px 0}
+.pane li::marker{color:var(--faint)}
+.pane label{display:block;margin:16px 0 6px;font-weight:500;font-size:13px}
+.pane label .muted{font-weight:400}
+.muted{color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--rule-strong);color:var(--muted)}
+.lede{color:var(--muted);margin:0 0 4px}
+.reply{line-height:1.55}
+.reply p{margin:6px 0}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel-2);padding:1px 5px;border-radius:4px}
+.next{border-left:3px solid var(--signal);padding:6px 0 6px 12px;margin:14px 0}
+.next b{font-weight:600}
+.score{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.score .bar{display:flex;gap:3px}
+.score .bar i{width:18px;height:6px;border-radius:2px;background:var(--rule-strong)}
+.score .bar i.f{background:var(--signal)}
+.score .note{grid-column:1/3;font-size:12.5px;color:var(--muted)}
+.ann{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:13.5px;line-height:1.45}
+.ann:hover .atext{color:var(--ink)}
+.ann .sev{flex:none;width:18px;height:18px;border-radius:50%;color:#0E2238;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.ann .tgt{font-size:12px;color:var(--muted);font-family:var(--font-cond)}
+.atext{color:var(--ink)}
+.sev-issue{background:var(--red);color:#fff!important} .sev-suggestion{background:var(--sugg)} .sev-good{background:var(--good)} .sev-question{background:var(--q)}
+.sug{border:1px solid var(--rule-strong);border-radius:var(--r-md);padding:12px 14px;margin:10px 0;background:var(--panel-2)}
+.sug.on{border-color:var(--add)}
+.sug.done{opacity:.55}
+.sug b{display:block;font-weight:600}
+.sug .why{font-size:13px;color:var(--muted);margin:3px 0 10px}
+.sug .acts{display:flex;gap:6px;align-items:center}
+.sug .acts button{padding:4px 11px;font-size:12.5px}
+.empty{color:var(--muted);padding:28px 6px;text-align:center;line-height:1.6}
+.kbd{font:11px var(--font);border:1px solid var(--rule-strong);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+.tips{padding-left:18px}
+.tips li{margin:6px 0;color:var(--muted)}
+.tips b{color:var(--ink);font-weight:500}
+#toast{position:fixed;left:calc((100% - 400px)/2);bottom:88px;transform:translateX(-50%) translateY(10px);background:var(--paper);color:var(--paper-ink);font-weight:500;padding:10px 16px;border-radius:var(--r-md);opacity:0;transition:all .2s;pointer-events:none;z-index:20;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+/* cloud tab */
+.cmp{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;padding:8px 6px;border-radius:8px;cursor:pointer}
+.cmp:hover{background:var(--panel-2)} .cmp.on{background:var(--panel-2);box-shadow:inset 3px 0 0 var(--pc)}
+.cmp .cb{height:8px;border-radius:4px;background:var(--pc);opacity:.85}
+.cmp b{font-weight:600;font-variant-numeric:tabular-nums}
+.total{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 0}
+.maprow{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px}
+.maprow .from{color:var(--muted);font-size:12.5px}
+.maprow .cost{color:var(--muted);font-variant-numeric:tabular-nums;align-self:center}
+.files code{display:inline-block;margin:3px 4px 3px 0}

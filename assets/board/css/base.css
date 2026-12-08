@@ -1,0 +1,14 @@
+/* Element defaults: buttons and form fields. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:14px/1.5 var(--font);color:var(--ink);background:var(--panel);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:var(--ink);background:transparent;border:1px solid var(--rule-strong);border-radius:var(--r-sm);padding:6px 12px;transition:background .12s,border-color .12s}
+button:hover{background:var(--panel-2);border-color:var(--muted)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.pitem:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+button.primary{background:var(--signal);border-color:var(--signal);color:var(--signal-ink);font-weight:600}
+button.primary:hover{filter:brightness(1.06);background:var(--signal)}
+button.quiet{border-color:transparent}
+button.danger{color:var(--red)}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--rule-strong);border-radius:var(--r-sm);padding:8px 10px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--signal)}
+::placeholder{color:var(--faint)}

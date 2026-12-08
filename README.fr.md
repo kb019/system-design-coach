@@ -9,7 +9,7 @@
   <a href="SKILL.md"><img alt="Claude Code skill" src="https://img.shields.io/badge/claude_code-skill-FFC94D?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="scripts/server.py"><img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8+-3A78FF?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
   <a href="#development"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-3DDC97?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="assets/canvas.html"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
+  <a href="assets/board/"><img alt="No build step" src="https://img.shields.io/badge/build_step-none-FF5A5F?style=for-the-badge&labelColor=0B0B0C"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
 </p>
 
@@ -242,7 +242,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 | Chemin | Rôle |
 |---|---|
 | `SKILL.md` | les instructions que Claude suit pour mener une séance |
-| `assets/canvas.html` | tout le tableau : JS natif et SVG dans un seul fichier |
+| `assets/board/` | le tableau : `index.html`, les styles dans `css/`, les scripts dans `js/` (voir son README) |
 | `scripts/server.py` | serveur local et API JSON |
 | `scripts/wait_for_submission.py` | attend une soumission et l'affiche en texte |
 | `scripts/validate_review.py` | vérifie `review.json` |
@@ -253,7 +253,7 @@ python3 scripts/server.py --dir /tmp/sdc-test --stop
 Pour tester une modification du tableau, pilotez le canevas avec Playwright (Chromium headless), écrivez un exemple de
 `review.json` dans le dossier de séance, faites une capture des deux thèmes et vérifiez que la page n'affiche aucune
 erreur. Si vous ajoutez un type de composant, ajoutez-le à la fois à `NODE_TYPES` dans `scripts/sdlib.py` et à `TYPES`
-dans `assets/canvas.html` : les deux listes doivent être identiques.
+dans `assets/board/js/catalog.js` : les deux listes doivent être identiques.
 
 <a id="roadmap"></a>
 ## Feuille de route

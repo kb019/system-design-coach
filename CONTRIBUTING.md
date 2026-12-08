@@ -48,13 +48,14 @@ to see how the board shows feedback, redlines and suggested changes.
 ## Ground rules
 
 - **No dependencies, no build step.** Scripts use the Python standard library only, and the
-  board stays one file (`assets/canvas.html`) of vanilla JS and SVG.
+  board stays plain HTML, CSS and JS in `assets/board/` that the browser loads as is: no
+  frameworks, no bundler. [assets/board/README.md](assets/board/README.md) explains which file does what.
 - **Keep the board's look.** Blueprint and paper themes, line icons drawn in SVG (no emoji),
   signal yellow for selection, red for redlines, no all-caps labels.
 - **Accessibility.** Keyboard focus on everything, touch targets of at least 44 px, and no
   motion when `prefers-reduced-motion` is set.
 - **Node types stay in sync.** If you add one, add it to `NODE_TYPES` in `scripts/sdlib.py`,
-  `TYPES` in `assets/canvas.html`, and the list in `references/review-format.md`.
+  `TYPES` in `assets/board/js/catalog.js`, and the list in `references/review-format.md`.
 - **Formats and validators change together.** A change to `review.json` or `cloud.json`
   updates the reference doc, `scripts/validate_review.py` and the board in the same pull
   request.

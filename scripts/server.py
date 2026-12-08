@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local whiteboard server for the system-design-coach skill.
 
-Serves assets/canvas.html and a tiny JSON API backed by files in --dir:
+Serves the board (assets/board/) and a tiny JSON API backed by files in --dir:
   problem.json     written by Claude, shown in the canvas
   draft.json       autosaved by the canvas while the user draws
   submission.json  latest submission (Review / Hint / Finish), versioned
@@ -28,7 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sdlib import read_json, write_json  # noqa: E402
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
-CANVAS = SKILL_DIR / "assets" / "canvas.html"
+BOARD = SKILL_DIR / "assets" / "board"
+STATIC_TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
 MAX_BODY = 5 * 1024 * 1024
 LOCK = threading.Lock()
 
@@ -68,7 +69,7 @@ def make_handler(state_dir: Path, port_ref):
                 return self._send(403, {"error": "bad host"})
             path = self.path.split("?")[0]
             if path in ("/", "/index.html"):
-                return self._send(200, CANVAS.read_bytes(), "text/html")
+                return self._send(200, (BOARD / "index.html").read_bytes(), "text/html")
             if path == "/api/health":
                 return self._send(200, {"ok": True, "dir": str(state_dir), "pid": os.getpid()})
             if path == "/api/state":
@@ -84,6 +85,9 @@ def make_handler(state_dir: Path, port_ref):
                 })
             if path == "/favicon.ico":
                 return self._send(204, b"", "image/x-icon")
+            static = static_file(path)
+            if static:
+                return self._send(200, static.read_bytes(), STATIC_TYPES[static.suffix])
             return self._send(404, {"error": "not found"})
 
         def do_PUT(self):
@@ -127,6 +131,16 @@ def make_handler(state_dir: Path, port_ref):
             return self._send(200, {"ok": True, "version": version})
 
     return Handler
+
+
+def static_file(url_path):
+    """A file inside assets/board/ for this URL path, or None. Nothing outside it is served."""
+    try:
+        f = (BOARD / url_path.lstrip("/")).resolve()
+        f.relative_to(BOARD.resolve())
+    except (ValueError, OSError):
+        return None
+    return f if f.suffix in STATIC_TYPES and f.is_file() else None
 
 
 def health(url):
