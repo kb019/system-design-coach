@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Local whiteboard server for the system-design-coach skill.
+
+Serves assets/canvas.html and a tiny JSON API backed by files in --dir:
+  problem.json     written by Claude, shown in the canvas
+  draft.json       autosaved by the canvas while the user draws
+  submission.json  latest submission (Review / Hint / Finish), versioned
+  review.json      written by Claude, shown in the canvas
+  cloud.json       optional, written by Claude: the design mapped to cloud services
+  history/         every submission, kept for reference
+
+Binds to 127.0.0.1 only. Stdlib only.
+"""
+import argparse
+import json
+import os
+import signal
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sdlib import read_json, write_json  # noqa: E402
+
+SKILL_DIR = Path(__file__).resolve().parent.parent
+CANVAS = SKILL_DIR / "assets" / "canvas.html"
+MAX_BODY = 5 * 1024 * 1024
+LOCK = threading.Lock()
+
+
+def make_handler(state_dir: Path, port_ref):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def _host_ok(self):
+            host = (self.headers.get("Host") or "").split(":")[0]
+            return host in ("127.0.0.1", "localhost", "[::1]")
+
+        def _send(self, code, body=b"", ctype="application/json"):
+            if isinstance(body, (dict, list)) or body is None:
+                body = json.dumps(body).encode()
+            elif isinstance(body, str):
+                body = body.encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype + ("; charset=utf-8" if "text" in ctype or "json" in ctype else ""))
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _body(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > MAX_BODY:
+                raise ValueError("body too large")
+            data = json.loads(self.rfile.read(n) or b"{}")
+            if not isinstance(data, dict):
+                raise ValueError("expected a JSON object")
+            return data
+
+        def do_GET(self):
+            if not self._host_ok():
+                return self._send(403, {"error": "bad host"})
+            path = self.path.split("?")[0]
+            if path in ("/", "/index.html"):
+                return self._send(200, CANVAS.read_bytes(), "text/html")
+            if path == "/api/health":
+                return self._send(200, {"ok": True, "dir": str(state_dir), "pid": os.getpid()})
+            if path == "/api/state":
+                sub = read_json(state_dir / "submission.json")
+                return self._send(200, {
+                    "problem": read_json(state_dir / "problem.json"),
+                    "draft": read_json(state_dir / "draft.json"),
+                    "review": read_json(state_dir / "review.json"),
+                    "cloud": read_json(state_dir / "cloud.json"),
+                    "submission": None if not sub else {
+                        "version": sub.get("version"), "mode": sub.get("mode"),
+                        "submitted_at": sub.get("submitted_at")},
+                })
+            if path == "/favicon.ico":
+                return self._send(204, b"", "image/x-icon")
+            return self._send(404, {"error": "not found"})
+
+        def do_PUT(self):
+            if not self._host_ok():
+                return self._send(403, {"error": "bad host"})
+            if self.path.split("?")[0] != "/api/draft":
+                return self._send(404, {"error": "not found"})
+            try:
+                data = self._body()
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
+            with LOCK:
+                write_json(state_dir / "draft.json", data)
+            return self._send(200, {"ok": True})
+
+        def do_POST(self):
+            if not self._host_ok():
+                return self._send(403, {"error": "bad host"})
+            if self.path.split("?")[0] != "/api/submit":
+                return self._send(404, {"error": "not found"})
+            try:
+                data = self._body()
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
+            mode = data.get("mode") if data.get("mode") in ("review", "hint", "final") else "review"
+            with LOCK:
+                prev = read_json(state_dir / "submission.json") or {}
+                version = int(prev.get("version") or 0) + 1
+                rec = {
+                    "version": version,
+                    "mode": mode,
+                    "message": str(data.get("message") or "")[:4000],
+                    "submitted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "diagram": data.get("diagram") or {"nodes": [], "edges": []},
+                    "notes": data.get("notes") or {},
+                }
+                write_json(state_dir / "submission.json", rec)
+                write_json(state_dir / "draft.json", {"diagram": rec["diagram"], "notes": rec["notes"]})
+                (state_dir / "history").mkdir(exist_ok=True)
+                write_json(state_dir / "history" / f"submission-{version:03d}.json", rec)
+            return self._send(200, {"ok": True, "version": version})
+
+    return Handler
+
+
+def health(url):
+    try:
+        with urllib.request.urlopen(url + "/api/health", timeout=1.5) as r:
+            return json.loads(r.read())
+    except Exception:
+        return None
+
+
+def main():
+    ap = argparse.ArgumentParser(description="System design whiteboard server")
+    ap.add_argument("--dir", required=True, help="session folder")
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--open", action="store_true", help="open the browser")
+    ap.add_argument("--stop", action="store_true", help="stop the server for this folder")
+    args = ap.parse_args()
+
+    state_dir = Path(os.path.expanduser(args.dir)).resolve()
+    state_dir.mkdir(parents=True, exist_ok=True)
+    info_path = state_dir / "server.json"
+    info = read_json(info_path)
+
+    if args.stop:
+        if info and health(info["url"]):
+            try:
+                os.kill(int(info["pid"]), signal.SIGTERM)
+                print("stopped", info["url"])
+            except OSError as e:
+                print("could not stop:", e)
+        else:
+            print("no server running for", state_dir)
+        return
+
+    if info and (h := health(info["url"])) and h.get("dir") == str(state_dir):
+        print(f"Canvas already running: {info['url']}", flush=True)
+        if args.open:
+            webbrowser.open(info["url"])
+        return
+
+    server = None
+    for port in [args.port] + list(range(args.port + 1, args.port + 20)) + [0]:
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(state_dir, None))
+            break
+        except OSError:
+            continue
+    if server is None:
+        sys.exit("could not bind a local port")
+    url = f"http://127.0.0.1:{server.server_address[1]}"
+    write_json(info_path, {"url": url, "pid": os.getpid(), "dir": str(state_dir),
+                           "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
+    print(f"Canvas running: {url}  (session folder: {state_dir})", flush=True)
+    if args.open:
+        threading.Timer(0.4, lambda: webbrowser.open(url)).start()
+    signal.signal(signal.SIGTERM, lambda *_: os._exit(0))
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
