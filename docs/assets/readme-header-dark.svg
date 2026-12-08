@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" font-family="'IBM Plex Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" role="img" aria-label="System Design Coach. Draw the system. Claude marks it up.">
+<defs>
+<pattern id="mi" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(170,205,245,.07)"/></pattern>
+<pattern id="ma" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#mi)"/><path d="M100 0H0V100" fill="none" stroke="rgba(170,205,245,.14)"/></pattern>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,1 L9,5 L0,9 L2.2,5z" fill="#BFD3EA"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,1 L9,5 L0,9 L2.2,5z" fill="#3DDC97"/></marker>
+</defs>
+<rect width="1280" height="320" rx="18" fill="#14324F"/>
+<rect width="1280" height="320" rx="18" fill="url(#ma)"/>
+<rect x="0.5" y="0.5" width="1279" height="319" rx="18" fill="none" stroke="rgba(191,211,234,.28)"/>
+<g transform="translate(64,92)">
+<rect width="46" height="46" rx="10" fill="none" stroke="#FFC94D" stroke-width="2"/>
+<g transform="translate(11,11)" fill="none" stroke="#FFC94D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="0" y="0" width="10" height="8" rx="2"/><rect x="14" y="16" width="10" height="8" rx="2"/><path d="M5 8v6a3 3 0 0 0 3 3h6"/></g>
+<text x="66" y="36" font-size="44" font-weight="700" letter-spacing="-0.5" fill="#E4ECF6">System Design Coach</text>
+</g>
+<text x="64" y="186" font-size="25" fill="#E4ECF6">Draw the system. <tspan fill="#FFC94D" font-weight="600">Claude marks it up.</tspan></text>
+<text x="64" y="226" font-size="17" fill="#8FA6C1">A live whiteboard for system design practice, as a Claude Code skill.</text>
+<path d="M64 258h380" stroke="rgba(191,211,234,.28)"/>
+<text x="64" y="284" font-size="14" fill="#8FA6C1">Redlines  ·  Scorecard  ·  One-click fixes  ·  Learn and interview modes</text>
+<path d="M832 196 C 856 196, 856 196, 878 196" fill="none" stroke="#BFD3EA" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M1040 196 C 1060 196, 1060 196, 1078 196" fill="none" stroke="#BFD3EA" stroke-width="2" marker-end="url(#ar)" opacity=".35"/>
+<path d="M965 159 C 965 100, 1000 82, 1040 82" fill="none" stroke="#3DDC97" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ag)"/>
+<path d="M1150 119 L1150 155" fill="none" stroke="#3DDC97" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ag)"/>
+<g transform="translate(660,159)">
+  <rect width="170" height="74" rx="10" fill="#F4F7FB" stroke="rgba(191,211,234,.28)"/>
+  <rect x="14" y="17" width="40" height="40" rx="9" fill="#3F5D80" fill-opacity=".10"/>
+  <g transform="translate(22,25)" fill="none" stroke="#3F5D80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="2" width="22" height="15" rx="2"/><path d="M8 22h8M12 17v5"/></g>
+  <text x="68" y="34" font-size="19" font-weight="600" fill="#132338">Client</text>
+  <text x="68" y="56" font-size="14" fill="#5C6F87">Web &amp; mobile</text>
+</g>
+<g transform="translate(880,159)">
+  <rect width="158" height="74" rx="10" fill="#F4F7FB" stroke="rgba(191,211,234,.28)"/>
+  <rect x="14" y="17" width="40" height="40" rx="9" fill="#3F5D80" fill-opacity=".10"/>
+  <g transform="translate(22,25)" fill="none" stroke="#3F5D80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1 22 6.5v11L12 23 2 17.5v-11z"/><path d="M2 6.5 12 12l10-5.5M12 12v11"/></g>
+  <text x="68" y="34" font-size="19" font-weight="600" fill="#132338">API</text>
+  <text x="68" y="56" font-size="14" fill="#5C6F87">Service</text>
+</g>
+<g transform="translate(1080,159)">
+  <rect width="150" height="74" rx="10" fill="#F4F7FB" stroke="rgba(191,211,234,.28)"/>
+  <rect x="14" y="17" width="40" height="40" rx="9" fill="#3F5D80" fill-opacity=".10"/>
+  <g transform="translate(22,25)" fill="none" stroke="#3F5D80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3.5"/><path d="M3 5v14c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5V5M3 12c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5"/></g>
+  <text x="68" y="34" font-size="19" font-weight="600" fill="#132338">Links DB</text>
+  <text x="68" y="56" font-size="14" fill="#5C6F87">Postgres</text>
+</g>
+<g opacity=".95"><g transform="translate(1045,45)">
+  <rect width="185" height="74" rx="10" fill="#F4F7FB" stroke="rgba(191,211,234,.28)"/>
+  <rect x="14" y="17" width="40" height="40" rx="9" fill="#3F5D80" fill-opacity=".10"/>
+  <g transform="translate(22,25)" fill="none" stroke="#3F5D80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 1 4 14h8l-1 9 9-13h-8z"/></g>
+  <text x="68" y="34" font-size="19" font-weight="600" fill="#132338">Redis</text>
+  <text x="68" y="56" font-size="14" fill="#5C6F87">Suggested cache</text>
+</g></g>
+<rect x="1045" y="45" width="185" height="74" rx="10" fill="#3DDC97" fill-opacity=".05" stroke="#3DDC97" stroke-width="2.5" stroke-dasharray="7 5"/>
+<ellipse cx="1155" cy="196" rx="100" ry="58" fill="none" stroke="#FF5A5F" stroke-width="3" transform="rotate(-4 1155 196)"/>
+<circle cx="1238" cy="152" r="13" fill="#FF5A5F"/><text x="1238" y="158" font-size="17" font-weight="700" text-anchor="middle" fill="#fff">!</text>
+<text x="1080" y="282" font-size="14" fill="#FF5A5F" font-weight="600">40k reads/s on one primary</text>
+</svg>
