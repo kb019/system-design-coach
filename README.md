@@ -3,12 +3,12 @@
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-header-dark.svg">
-    <img src="docs/assets/readme-header-light.svg" alt="System Design Coach. Draw the system. Claude marks it up." width="640">
+    <img src="docs/assets/readme-header-light.svg" alt="System Design Coach. Draw your design and get it reviewed by Claude." width="640">
   </picture>
 </h1>
 
-**Practise system design on a live whiteboard that Claude reviews.**<br>
-You draw the architecture. Claude redlines it, scores it, and hands you fixes you apply in one click.
+**Draw your design and get it reviewed by Claude.**<br>
+A whiteboard for system design practice, with comments on each part, a scorecard, and fixes you apply in one click.
 
 [![Claude Code plugin](https://img.shields.io/badge/claude_code-plugin-bf4520?style=flat-square)](#install)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-555555?style=flat-square)](skills/system-design-coach/scripts/server.py)

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New tagline: "Draw your design and get it reviewed by Claude." on the website, in the README and
+  in the header banner.
+- A project website in `docs/` (`index.html`, `site.css`, `site.js`), ready for GitHub Pages: the
+  board's blueprint and paper themes, the demo, how a session goes, install steps with copy buttons,
+  and an "on this page" rail.
 - New messages and reviews slide into the Coach thread, and the jump to the latest reply scrolls
   smoothly. Only new items move, never on page load or a redraw; both are off with reduced motion.
 - A cleaner coach panel: taller tabs with a yellow underline on the active one, section headings
