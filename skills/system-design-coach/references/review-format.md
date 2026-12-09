@@ -2,6 +2,9 @@
 
 Write `review.json` in the session folder. The canvas re-reads it every 2 s, and any
 change to it shows up as new feedback. Then run `scripts/validate_review.py --dir <session>`.
+Once the review is valid, the validator also adds it to `conversation.jsonl`, which the Coach
+tab shows as a thread: the user's messages, earlier reviews (collapsed, read-only) and this
+review as the live one. An unvalidated review still shows, but is missing from the thread.
 
 ```json
 {

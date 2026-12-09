@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Coach tab shows the whole conversation: your messages, earlier reviews (collapsed and
+  read-only) and the latest review, live. It's stored in `conversation.jsonl` in the session
+  folder, and the final review uses it to say how your design evolved.
 - A **Custom** component in the dock for anything the 18 types don't cover. You name it and say
   what it is (its kind), which the board shows under the name. Claude can suggest custom
   components too.

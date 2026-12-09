@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Check review.json against the latest submission before the canvas shows it."""
 import argparse
+import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sdlib import NODE_TYPES, read_json  # noqa: E402
+from sdlib import NODE_TYPES, append_conversation, read_conversation, read_json  # noqa: E402
 
 SEVERITIES = {"issue", "suggestion", "good", "question"}
 MODES = {"review", "hint", "final"}
@@ -132,6 +134,11 @@ def main():
         print("ERROR:", e)
     if errors:
         return 1
+    # Keep the valid review in the conversation the board shows (once, even if validated again).
+    same = [e for e in read_conversation(d) if e.get("role") == "coach" and e.get("for_version") == fv]
+    if not same or json.dumps(same[-1].get("review"), sort_keys=True) != json.dumps(review, sort_keys=True):
+        append_conversation(d, {"role": "coach", "for_version": fv, "mode": review.get("mode"),
+                                "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "review": review})
     print("OK: review.json is valid; the canvas will show it within 2 s.")
     return 0
 

@@ -108,7 +108,7 @@ and press Enter, or ask in the terminal. A switch appears above the board once C
 
 A small local server (`127.0.0.1` only, Python standard library) serves the board and saves everything as plain JSON
 in `~/.system-design-coach/<date>-<problem>/`: the brief, your autosaved draft, your latest submission, Claude's
-review, an optional cloud plan, and a `progress.md` once you finish. Claude reads your diagram as data, not as an
+review, the conversation so far, an optional cloud plan, and a `progress.md` once you finish. Claude reads your diagram as data, not as an
 image, so every comment and fix points at a real component. Each review is validated before the board shows it.
 
 ## Privacy and security

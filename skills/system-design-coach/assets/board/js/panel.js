@@ -6,7 +6,10 @@ const currentTab = () => document.querySelector('.tab.on')?.dataset.tab;
 function showTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
-  if (name === 'feedback') $('#fbpip').classList.remove('show');
+  if (name === 'feedback') {
+    $('#fbpip').classList.remove('show');
+    scrollToLatest();
+  }
 }
 document.querySelectorAll('.tab').forEach(t => (t.onclick = () => showTab(t.dataset.tab)));
 document.querySelectorAll('[data-note]').forEach(ta => {

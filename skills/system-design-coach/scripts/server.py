@@ -7,6 +7,7 @@ Serves the board (assets/board/) and a tiny JSON API backed by files in --dir:
   submission.json  latest submission (Review / Hint / Finish), versioned
   review.json      written by Claude, shown in the canvas
   cloud.json       optional, written by Claude: the design mapped to cloud services
+  conversation.jsonl  every submission (added here) and every valid review (added by validate_review.py)
 
 Binds to 127.0.0.1 only. Stdlib only.
 """
@@ -24,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sdlib import read_json, write_json  # noqa: E402
+from sdlib import append_conversation, read_conversation, read_json, write_json  # noqa: E402
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 BOARD = SKILL_DIR / "assets" / "board"
@@ -78,6 +79,7 @@ def make_handler(state_dir: Path, port_ref):
                     "draft": read_json(state_dir / "draft.json"),
                     "review": read_json(state_dir / "review.json"),
                     "cloud": read_json(state_dir / "cloud.json"),
+                    "conversation": read_conversation(state_dir),
                     "submission": None if not sub else {
                         "version": sub.get("version"), "mode": sub.get("mode"),
                         "submitted_at": sub.get("submitted_at")},
@@ -125,6 +127,8 @@ def make_handler(state_dir: Path, port_ref):
                 }
                 write_json(state_dir / "submission.json", rec)
                 write_json(state_dir / "draft.json", {"diagram": rec["diagram"], "notes": rec["notes"]})
+                append_conversation(state_dir, {"role": "you", "version": version, "mode": mode,
+                                                "message": rec["message"], "at": rec["submitted_at"]})
             return self._send(200, {"ok": True, "version": version})
 
     return Handler

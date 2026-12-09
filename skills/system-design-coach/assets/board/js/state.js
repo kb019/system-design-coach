@@ -24,6 +24,10 @@ let sugState = loadStore('sdc-sug', {});
 let cloud = null,
   cloudView = null,
   seenCloudKey = '';
+/* The Coach tab's thread: your submissions and Claude's reviews, from conversation.jsonl. */
+let conversation = [],
+  seenConversationKey = '',
+  shownWaiting = 0;
 const cloudTarget = () => (cloudView && cloud?.targets?.[cloudView]) || null;
 
 const snapshot = () => JSON.stringify({ nodes: state.nodes, edges: state.edges, notes: state.notes });

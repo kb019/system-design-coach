@@ -90,6 +90,8 @@ async function submit(mode) {
     waitingFor = r.version;
     waitingSince = Date.now();
     $('#msg').value = '';
+    renderFeedback();
+    scrollToEnd();
     setOnline(true);
     toast(
       mode === 'hint'
@@ -145,6 +147,15 @@ async function poll() {
       if (cloud && !firstPoll) toast('Cloud views are ready: pick one above the board');
     }
     submission = s.submission;
+    const conv = s.conversation || [];
+    const convKey = JSON.stringify(conv);
+    const youAdded =
+      convKey !== seenConversationKey && conv.length > conversation.length && conv.at(-1)?.role === 'you';
+    if (convKey !== seenConversationKey) {
+      seenConversationKey = convKey;
+      conversation = conv;
+      shownWaiting = -1; // redraw the thread below
+    }
     const key = s.review ? JSON.stringify(s.review) : '';
     if (key !== seenReviewKey) {
       seenReviewKey = key;
@@ -157,6 +168,11 @@ async function poll() {
       waitingSince = Date.now();
     }
     if (waitingFor && review && review.for_version >= waitingFor) waitingFor = 0;
+    if (shownWaiting !== waitingFor) {
+      shownWaiting = waitingFor;
+      renderFeedback();
+      if (youAdded) scrollToEnd();
+    }
     firstPoll = false;
     updateStatus();
   } catch (e) {

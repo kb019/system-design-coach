@@ -75,7 +75,9 @@ Repeat until the user presses **Finish** or says they're done:
    - `hint`: one nudge from the hint ladder in the rubric. No scores. Don't reveal the answer.
    - `review`: full review of what's there *for the stage they're at*.
    - `final`: full scorecard, strengths, the top 3 things to study, and a
-     `reference_diagram` showing a strong solution.
+     `reference_diagram` showing a strong solution. Read `conversation.jsonl` in the session
+     folder (every submission and review so far) and say in a line or two how the design
+     evolved and which earlier comments they acted on.
    Treat the automatic checks as leads to verify, not as findings.
 3. **Write `review.json`** in the session folder, following `references/review-format.md`.
    `for_version` must equal the submission's version. Use the exact node/edge ids from the

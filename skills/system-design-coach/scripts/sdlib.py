@@ -36,6 +36,35 @@ def write_json(path, data):
     os.replace(tmp, path)
 
 
+CONVERSATION = "conversation.jsonl"  # one JSON object per line: your submissions and Claude's reviews
+
+
+def append_conversation(state_dir, entry):
+    """Add one entry to the session's conversation. Append-only, so writers never clash."""
+    with open(Path(state_dir) / CONVERSATION, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def read_conversation(state_dir, limit=60):
+    """The conversation in order. When a review was rewritten for the same version, only the
+    latest copy is kept."""
+    try:
+        lines = (Path(state_dir) / CONVERSATION).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    entries = []
+    for line in lines:
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(e, dict):
+            entries.append(e)
+    last = {e.get("for_version"): i for i, e in enumerate(entries) if e.get("role") == "coach"}
+    entries = [e for i, e in enumerate(entries) if e.get("role") != "coach" or last.get(e.get("for_version")) == i]
+    return entries[-limit:]
+
+
 def _one_line(s, limit=160):
     s = " ".join(str(s or "").split())
     return s if len(s) <= limit else s[: limit - 1] + "…"

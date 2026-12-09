@@ -1,5 +1,9 @@
 'use strict';
-/* The Coach tab: Claude's review, scorecard, comments and suggested changes. */
+/* The Coach tab: the conversation so far, with Claude's latest review live (redlines, Preview, Apply). */
+
+const MODE_NAME = { review: 'Review', hint: 'Hint', final: 'Final review' };
+const ASKED = { review: 'Requested a review', hint: 'Asked for a hint', final: 'Finished' };
+const COACH_MARK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3.5a2 2 0 0 0 2 2H17.5V15"/></svg>`;
 
 function targetName(id) {
   const n = getNode(id);
@@ -14,24 +18,19 @@ function annCard(a) {
   const s = SEV[a.severity] || SEV.suggestion;
   return `<div class="ann" data-target="${esc(a.target || '')}"><span class="sev sev-${esc(a.severity)}" title="${s.t}">${s.c}</span><div>${a.target ? `<div class="tgt">${esc(targetName(a.target))}</div>` : ''}<div class="atext">${inline(esc(a.text))}</div></div></div>`;
 }
-function renderFeedback() {
-  const el = $('#p-feedback');
-  if (!review) {
-    el.innerHTML = `<div class="empty">No feedback yet.<br>Sketch your design, add your notes, then press <b>Request review</b>.<br>Stuck? <b>Hint</b> gives you one nudge.</div>`;
-    return;
-  }
-  const modeName = { review: 'Review', hint: 'Hint', final: 'Final review' }[review.mode] || 'Review';
-  const anns = [...(review.annotations || [])].sort(
-    (a, b) => SEV_ORDER.indexOf(a.severity) - SEV_ORDER.indexOf(b.severity)
-  );
-  const sugs = review.suggestions || [];
-  let h = `<div class="coachhead"><span class="av"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3.5a2 2 0 0 0 2 2H17.5V15"/></svg></span><div><b>${modeName}</b><span>Your coach, on version ${esc(review.for_version)}</span></div></div>`;
-  h += `<div class="reply">${md(review.reply)}</div>`;
-  if (review.next_step) h += `<div class="next"><b>Next:</b> ${inline(esc(review.next_step))}</div>`;
-  if (review.scores?.length) {
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/* The body of one review. Only the live one gets Preview, Apply and the reference solution:
+   an earlier review's suggestions point at an older version of the diagram. */
+function reviewBody(r, live) {
+  const anns = [...(r.annotations || [])].sort((a, b) => SEV_ORDER.indexOf(a.severity) - SEV_ORDER.indexOf(b.severity));
+  const sugs = r.suggestions || [];
+  let h = `<div class="reply">${md(r.reply)}</div>`;
+  if (r.next_step) h += `<div class="next"><b>Next:</b> ${inline(esc(r.next_step))}</div>`;
+  if (r.scores?.length) {
     h +=
       `<h4>Scorecard</h4>` +
-      review.scores
+      r.scores
         .map(
           s =>
             `<div class="score"><span>${esc(s.dimension)}</span><span class="bar" title="${s.score} of 4">${[1, 2, 3, 4].map(i => `<i class="${i <= s.score ? 'f' : ''}"></i>`).join('')}</span>${s.note ? `<span class="note">${inline(esc(s.note))}</span>` : ''}</div>`
@@ -39,7 +38,17 @@ function renderFeedback() {
         .join('');
   }
   if (anns.length) h += `<h4>Comments</h4>` + anns.map(annCard).join('');
-  if (sugs.length) {
+  if (sugs.length && !live) {
+    h +=
+      `<h4>Suggested changes</h4>` +
+      sugs
+        .map(
+          s =>
+            `<div class="sug done"><b>${esc(s.title)}</b>${s.why ? `<div class="why">${inline(esc(s.why))}</div>` : ''}</div>`
+        )
+        .join('');
+  }
+  if (sugs.length && live) {
     h +=
       `<h4>Suggested changes</h4>` +
       sugs
@@ -54,10 +63,48 @@ function renderFeedback() {
         })
         .join('');
   }
-  if (review.reference_diagram?.nodes?.length) {
-    h += `<h4>${esc(review.reference_title || 'Reference solution')}</h4><button id="bRef">${showRef ? 'Back to my diagram' : 'Compare with the ' + esc((review.reference_title || 'reference solution').toLowerCase())}</button>`;
+  if (live && r.reference_diagram?.nodes?.length) {
+    h += `<h4>${esc(r.reference_title || 'Reference solution')}</h4><button id="bRef">${showRef ? 'Back to my diagram' : 'Compare with the ' + esc((r.reference_title || 'reference solution').toLowerCase())}</button>`;
   }
+  return h;
+}
+function youTurn(t) {
+  return `<div class="turn you"><div class="who">You · ${ASKED[t.mode] || 'Submitted'} · v${esc(t.version)}</div>${t.message ? `<div class="msg">${inline(esc(t.message))}</div>` : ''}</div>`;
+}
+function pastTurn(r) {
+  const counts = [
+    r.annotations?.length && plural(r.annotations.length, 'comment'),
+    r.suggestions?.length && plural(r.suggestions.length, 'suggestion'),
+  ].filter(Boolean);
+  return `<details class="turn past"><summary><b>${MODE_NAME[r.mode] || 'Review'}</b> · v${esc(r.for_version)}${counts.length ? ' · ' + counts.join(' · ') : ''}</summary><div class="pastbody">${reviewBody(r, false)}</div></details>`;
+}
+function liveTurn() {
+  return `<section class="turn live" id="liveTurn"><div class="coachhead"><span class="av">${COACH_MARK}</span><div><b>${MODE_NAME[review.mode] || 'Review'}</b><span>Your coach, on version ${esc(review.for_version)}</span></div></div>${reviewBody(review, true)}</section>`;
+}
+
+function renderFeedback() {
+  const el = $('#p-feedback');
+  if (!review && !conversation.length && !waitingFor) {
+    el.innerHTML = `<div class="empty">No feedback yet.<br>Sketch your design, add your notes, then press <b>Request review</b>.<br>Stuck? <b>Hint</b> gives you one nudge.</div>`;
+    return;
+  }
+  let h = '',
+    liveShown = false;
+  for (const t of conversation) {
+    if (t.role === 'you') h += youTurn(t);
+    else if (t.role === 'coach' && t.review) {
+      if (review && t.for_version === review.for_version && !liveShown) {
+        h += liveTurn();
+        liveShown = true;
+      } else if (!review || t.for_version !== review.for_version) h += pastTurn(t.review);
+    }
+  }
+  if (review && !liveShown) h += liveTurn(); // a review that hasn't reached the conversation yet
+  if (waitingFor)
+    h += `<div class="turn pending"><span class="spin"></span>Claude is reviewing version ${esc(waitingFor)}…</div>`;
+  const top = el.scrollTop;
   el.innerHTML = h;
+  el.scrollTop = top;
   el.querySelectorAll('.ann').forEach(
     a =>
       (a.onclick = () => {
@@ -85,6 +132,15 @@ function renderFeedback() {
   );
   if ($('#bRef')) $('#bRef').onclick = () => toggleRef(!showRef);
 }
+function scrollToLatest() {
+  const live = $('#liveTurn'),
+    pane = $('#p-feedback');
+  if (live) pane.scrollTop += live.getBoundingClientRect().top - pane.getBoundingClientRect().top - 8;
+}
+function scrollToEnd() {
+  const pane = $('#p-feedback');
+  pane.scrollTop = pane.scrollHeight;
+}
 function onReview(isNew) {
   renderStages();
   preview = null;
@@ -96,8 +152,10 @@ function onReview(isNew) {
   for (const s of review.suggestions || []) {
     if (s.auto_apply && !sugState[sugKey(s.id)]) applySuggestion(s.id, true);
   }
+  scrollToLatest();
   if (isNew) {
     showTab('feedback');
+    scrollToLatest();
     toast(
       review.mode === 'hint'
         ? 'Claude sent a hint'

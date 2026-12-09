@@ -457,3 +457,57 @@ code {
   display: inline-block;
   margin: 3px 4px 3px 0;
 }
+
+/* coach thread: your messages, earlier reviews (collapsed) and the live review */
+.turn {
+  margin: 0 0 14px;
+}
+.turn.you {
+  margin-left: 32px;
+  padding: 9px 12px;
+  border-radius: 10px 10px 3px 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+}
+.turn .who {
+  font: 400 12px/1.4 var(--font-cond);
+  color: var(--muted);
+}
+.turn .msg {
+  margin-top: 3px;
+  line-height: 1.45;
+}
+details.turn.past {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 0 12px;
+}
+details.turn.past summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+details.turn.past summary b {
+  color: var(--ink);
+  font-weight: 600;
+}
+details.turn.past[open] summary {
+  border-bottom: 1px solid var(--rule);
+}
+.turn.past .pastbody {
+  padding: 6px 0 12px;
+}
+.turn.live {
+  padding-top: 4px;
+}
+.turn.pending {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.turn.pending .spin {
+  display: inline-block;
+}
