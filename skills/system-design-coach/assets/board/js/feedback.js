@@ -85,7 +85,7 @@ function liveTurn() {
 function renderFeedback() {
   const el = $('#p-feedback');
   if (!review && !conversation.length && !waitingFor) {
-    el.innerHTML = `<div class="empty">No feedback yet.<br>Sketch your design, add your notes, then press <b>Request review</b>.<br>Stuck? <b>Hint</b> gives you one nudge.</div>`;
+    el.innerHTML = `<div class="empty">No feedback yet.<br>Sketch your design, add your notes, then press <b>Review my design</b>.<br>Stuck? <b>Ask</b> gives you one nudge.</div>`;
     return;
   }
   let h = '',

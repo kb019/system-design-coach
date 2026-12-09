@@ -80,9 +80,9 @@ estimates and APIs in **Notes**, then press:
 
 | Button | You get |
 |---|---|
-| **Hint** | One nudge. No scores, no answers. |
-| **Request review** | Comments, redlines, scores and suggested fixes for the stage you're at. |
-| **Finish** | The final scorecard, your top three things to study, and a reference solution. |
+| **Ask** | One nudge. No scores, no answers. |
+| **Review my design** | Comments, redlines, scores and suggested fixes for the stage you're at. |
+| **End session** | The final scorecard, your top three things to study, and a reference solution. |
 
 To compare clouds, type *"how would this run on AWS, Google Cloud and Azure?"* in the message box next to the buttons
 and press Enter, or ask in the terminal. A switch appears above the board once Claude has mapped the design.
@@ -101,7 +101,7 @@ and press Enter, or ask in the terminal. A switch appears above the board once C
 ## How it works
 
 ```text
- board ──Hint / Review / Finish──▶ submission.json ──▶ Claude reads the diagram as text
+ board ──Ask / Review / End──▶ submission.json ──▶ Claude reads the diagram as text
    ▲                                                          │
    └──────── board refreshes every 2 s ◀──── review.json ◀────┘ Claude writes the review
 ```

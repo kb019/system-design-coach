@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clearer button names: **Hint** is now **Ask**, **Request review** is **Review my design**, and
+  **Finish** is **End session**. They work as before.
 - The Coach tab shows the whole conversation: your messages, earlier reviews (collapsed and
   read-only) and the latest review, live. It's stored in `conversation.jsonl` in the session
   folder, and the final review uses it to say how your design evolved.

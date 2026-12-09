@@ -109,14 +109,14 @@ function confirmFinish() {
   const b = $('#bFinish');
   if (b.dataset.armed) {
     delete b.dataset.armed;
-    b.textContent = 'Finish';
+    b.textContent = 'End session';
     return true;
   }
   b.dataset.armed = '1';
-  b.textContent = 'Finish now?';
+  b.textContent = 'End session?';
   setTimeout(() => {
     delete b.dataset.armed;
-    b.textContent = 'Finish';
+    b.textContent = 'End session';
   }, 3000);
   return false;
 }

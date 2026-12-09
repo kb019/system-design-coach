@@ -54,12 +54,12 @@ Paths below are relative to this skill's directory (the folder holding this SKIL
    bottom (or double-click the board), drag from the yellow dot on a component's right
    edge to connect it, double-click to rename, use **Custom** for anything not in the dock,
    put estimates and APIs in the **Notes** tab,
-   then press **Request review** (or **Hint** if stuck, **Finish** at the end).
+   then press **Review my design** (or **Ask** if stuck, **End session** at the end).
    They can type a question in the message box next to the buttons.
 
 ## 2. The review loop
 
-Repeat until the user presses **Finish** or says they're done:
+Repeat until the user presses **End session** or says they're done:
 
 1. **Wait for a submission**:
    `python3 scripts/wait_for_submission.py --dir <session-dir>`
