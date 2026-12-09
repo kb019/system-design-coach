@@ -140,12 +140,35 @@ def static_file(url_path):
     return f if f.suffix in STATIC_TYPES and f.is_file() else None
 
 
-def health(url):
+def health(url, timeout=1.5):
     try:
-        with urllib.request.urlopen(url + "/api/health", timeout=1.5) as r:
+        with urllib.request.urlopen(url + "/api/health", timeout=timeout) as r:
             return json.loads(r.read())
     except Exception:
         return None
+
+
+def board_alive(state_dir, timeout=1.5):
+    """The health answer of this session's board, or None if it isn't running.
+    Checks the folder too: after a restart another session's board may hold the same port."""
+    info = read_json(Path(state_dir) / "server.json") or {}
+    h = info.get("url") and health(info["url"], timeout)
+    return h if h and h.get("dir") == str(Path(state_dir).resolve()) else None
+
+
+def stop_board(state_dir, timeout=1.5):
+    """Stop this session's board if it is running, and remove its server.json. True if one was stopped."""
+    h = board_alive(state_dir, timeout)
+    if h:
+        try:
+            os.kill(int(h["pid"]), signal.SIGTERM)
+        except (OSError, ValueError):
+            return False
+    try:
+        (Path(state_dir) / "server.json").unlink()
+    except OSError:
+        pass
+    return bool(h)
 
 
 def main():
@@ -162,17 +185,10 @@ def main():
     info = read_json(info_path)
 
     if args.stop:
-        if info and health(info["url"]):
-            try:
-                os.kill(int(info["pid"]), signal.SIGTERM)
-                print("stopped", info["url"])
-            except OSError as e:
-                print("could not stop:", e)
-        else:
-            print("no server running for", state_dir)
+        print(("stopped " + info["url"]) if info and stop_board(state_dir) else f"no server running for {state_dir}")
         return
 
-    if info and (h := health(info["url"])) and h.get("dir") == str(state_dir):
+    if info and board_alive(state_dir):
         print(f"Canvas already running: {info['url']}", flush=True)
         if args.open:
             webbrowser.open(info["url"])

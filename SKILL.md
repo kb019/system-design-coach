@@ -1,6 +1,12 @@
 ---
 name: system-design-coach
 description: Interactive system design coach with a live whiteboard. Opens a browser canvas where the user draws an architecture diagram, then reviews it, scores it, annotates problems and proposes corrections the user can apply in one click. Use whenever the user wants to learn, practice or prepare for system design (interviews or real work), asks for a mock system design interview, or wants feedback on an architecture they want to draw. Also use when the user wants to uninstall or remove the system design coach.
+hooks:
+  SessionEnd:
+    - hooks:
+        - type: command
+          command: 'python3 "${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/system-design-coach}/scripts/stop_boards.py" 2>/dev/null || python "${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/system-design-coach}/scripts/stop_boards.py"'
+          timeout: 10
 ---
 
 # System Design Coach
@@ -59,7 +65,8 @@ Repeat until the user presses **Finish** or says they're done:
    Run it **in the background**, so you can keep talking to the user while it waits; you
    are notified when it exits. When the user presses a button, it prints the diagram as
    text (components with ids, connections, notes, the user's message, and some automatic
-   heuristic checks) and exits. On `TIMEOUT` (after 9 minutes) just run it again. If the
+   heuristic checks) and exits. On `TIMEOUT` (after 9 minutes) just run it again. On
+   `BOARD CLOSED`, the board stopped: don't wait again until you've restarted it. If the
    user types to you in the terminal meanwhile, answer them and leave the wait running.
    Keep only one wait running at a time. To look at the work in progress without a
    submission, run it with `--current` (this returns at once, so no background needed).

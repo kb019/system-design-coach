@@ -2,7 +2,8 @@
 """Block until the user presses Review / Hint / Finish on the canvas, then print the
 submission as text for Claude to review.
 
-Exit codes: 0 = new submission printed, 3 = timed out (just run again).
+Exit codes: 0 = new submission printed, 3 = timed out (just run again),
+4 = the board was closed (don't run again until the board is started).
 """
 import argparse
 import os
@@ -12,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sdlib import format_diagram, read_json  # noqa: E402
+from server import board_alive  # noqa: E402
 
 
 def main():
@@ -37,6 +39,7 @@ def main():
         since = int((read_json(d / "review.json") or {}).get("for_version") or 0)
 
     deadline = time.time() + args.timeout
+    seen_board, misses, tick = False, 0, 0
     while time.time() < deadline:
         sub = read_json(d / "submission.json")
         if sub and int(sub.get("version") or 0) > since:
@@ -48,6 +51,17 @@ def main():
             print(f"\n-> Write review.json with \"for_version\": {sub['version']}, "
                   f"then run validate_review.py.")
             return 0
+        # End the wait when the board goes away (stopped, or Claude Code exited), so nothing is left behind.
+        tick += 1
+        if tick % 3 == 0:
+            if board_alive(d, timeout=1):
+                seen_board, misses = True, 0
+            elif seen_board:
+                misses += 1
+                if misses >= 2:
+                    print("BOARD CLOSED: the board for this session is no longer running. "
+                          "Start it again with server.py before waiting.")
+                    return 4
         time.sleep(1)
     print(f"TIMEOUT: no new submission after v{since}. Run this again to keep waiting.")
     return 3

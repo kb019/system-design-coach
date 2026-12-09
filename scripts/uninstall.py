@@ -11,13 +11,12 @@ it asks in the terminal when it can, and otherwise exits with code 2.
 import argparse
 import os
 import shutil
-import signal
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sdlib import DATA_DIR_NAME, read_json  # noqa: E402
-from server import health  # noqa: E402
+from sdlib import DATA_DIR_NAME  # noqa: E402
+from server import stop_board  # noqa: E402
 
 SKILL_NAME = "system-design-coach"
 
@@ -45,17 +44,7 @@ def find_install():
 
 
 def stop_servers(data_dir):
-    stopped = 0
-    for info_path in data_dir.glob("*/server.json"):
-        info = read_json(info_path) or {}
-        h = info.get("url") and health(info["url"])
-        if h and h.get("dir") == str(info_path.parent.resolve()):
-            try:
-                os.kill(int(info["pid"]), signal.SIGTERM)
-                stopped += 1
-            except (OSError, ValueError):
-                pass
-    return stopped
+    return sum(stop_board(p.parent) for p in data_dir.glob("*/server.json"))
 
 
 def main():
