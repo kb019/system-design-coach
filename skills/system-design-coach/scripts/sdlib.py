@@ -9,7 +9,7 @@ NODE_TYPES = {
     "worker": "Worker", "cache": "Cache", "sql": "SQL database",
     "nosql": "NoSQL database", "blob": "Object storage", "search": "Search index",
     "queue": "Message queue", "stream": "Event stream", "cron": "Scheduler",
-    "external": "External service", "note": "Note",
+    "external": "External service", "custom": "Custom component", "note": "Note",
 }
 DATA_DIR_NAME = ".system-design-coach"  # one folder per session, each with its progress.md, in ~/<this>
 STORAGE = {"sql", "nosql", "cache", "blob", "search"}
@@ -121,7 +121,8 @@ def format_diagram(diagram, notes=None, header=None, message=None):
     w = max([len(str(n.get("id"))) for n in nodes] + [2])
     for n in real:
         det = f"  | {_one_line(n.get('detail'))}" if str(n.get("detail") or "").strip() else ""
-        lines.append(f"  {str(n.get('id')).ljust(w)}  [{n.get('type')}]  {_one_line(n.get('label'), 80)}{det}")
+        kind = f"custom: {_one_line(n.get('kind'), 40) or 'no kind given'}" if n.get("type") == "custom" else n.get("type")
+        lines.append(f"  {str(n.get('id')).ljust(w)}  [{kind}]  {_one_line(n.get('label'), 80)}{det}")
     if sticky:
         lines.append(f"Sticky notes on canvas ({len(sticky)}):")
         for n in sticky:

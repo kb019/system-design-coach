@@ -23,6 +23,8 @@ const ICONS = {
   stream:
     '<path d="M2.5 8.5c2.4-2.6 4.8-2.6 7.2 0s4.8 2.6 7.2 0c1.3-1.4 2.6-2 4-1.8M2.5 15.5c2.4-2.6 4.8-2.6 7.2 0s4.8 2.6 7.2 0c1.3-1.4 2.6-2 4-1.8"/>',
   external: '<path d="M7 18.5a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19.4 11a3.8 3.8 0 0 1-1 7.5z"/>',
+  custom:
+    '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke-dasharray="3.2 2.6"/><path d="M12 8.5v7M8.5 12h7"/>',
   note: '<path d="M5 3.5h14v11l-6 6H5z"/><path d="M13 20.5v-6h6"/>',
 };
 const TYPES = {
@@ -43,8 +45,11 @@ const TYPES = {
   queue: { label: 'Message queue', color: '#3CC48C', group: 'Messaging' },
   stream: { label: 'Event stream', color: '#3CC48C', group: 'Messaging' },
   external: { label: 'External service', color: '#94A3B8', group: 'Other' },
+  custom: { label: 'Custom', color: '#D08BD6', group: 'Other' },
   note: { label: 'Note', color: '#E6C44A', group: 'Other' },
 };
+/* What a component is, as shown under its name: a custom component's own kind, or its type. */
+const typeLabel = n => (n.type === 'custom' && String(n.kind || '').trim()) || (TYPES[n.type] || TYPES.service).label;
 const SEV = {
   issue: { c: '!', t: 'Issue' },
   suggestion: { c: '→', t: 'Suggestion' },

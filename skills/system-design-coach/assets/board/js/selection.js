@@ -25,7 +25,7 @@ function renderInspector() {
   const annHtml = anns.length ? `<h4>Claude's comments</h4>` + anns.map(annCard).join('') : '';
   if (sel.kind === 'node') {
     const t = TYPES[obj.type] || TYPES.service;
-    box.innerHTML = `<div style="display:flex;gap:12px;align-items:center;margin-bottom:4px"><span class="pchip" style="width:36px;height:36px;border-radius:9px;background:${t.color}22">${icon(obj.type, 20, t.color)}</span><div><h3 style="margin:0">${esc(obj.label || 'Component')}</h3><span class="muted" style="font-size:12.5px">${esc(t.label)}</span></div></div>
+    box.innerHTML = `<div style="display:flex;gap:12px;align-items:center;margin-bottom:4px"><span class="pchip" style="width:36px;height:36px;border-radius:9px;background:${t.color}22">${icon(obj.type, 20, t.color)}</span><div><h3 style="margin:0">${esc(obj.label || 'Component')}</h3><span class="muted" style="font-size:12.5px">${esc(typeLabel(obj))}</span></div></div>
       <label>Label</label><textarea id="iLabel" rows="${obj.type === 'note' ? 5 : 1}">${esc(obj.label)}</textarea>
       ${
         obj.type === 'note'
@@ -34,6 +34,11 @@ function renderInspector() {
               .filter(([k]) => k !== 'note')
               .map(([k, tt]) => `<option value="${k}" ${k === obj.type ? 'selected' : ''}>${tt.label}</option>`)
               .join('')}</select>
+      ${
+        obj.type === 'custom'
+          ? `<label>Kind <span class="muted">(what it is)</span></label><input id="iKind" value="${esc(obj.kind || '')}" placeholder="e.g. Vector database, Payment provider, Feature store">`
+          : ''
+      }
       <label>Details <span class="muted">(replicas, shard key, TTL, technology)</span></label><textarea id="iDetail" rows="4" placeholder="e.g. Postgres, 1 primary and 2 read replicas, sharded by user_id">${esc(obj.detail || '')}</textarea>`
       }
       <div style="margin-top:16px"><button class="danger" id="iDel">Delete component</button></div>${annHtml}`;
@@ -66,10 +71,12 @@ function renderInspector() {
   };
   bind('iLabel', el => (obj.label = el.value));
   bind('iDetail', el => (obj.detail = el.value));
+  bind('iKind', el => (obj.kind = el.value));
   bind(
     'iType',
     el => {
       obj.type = el.value;
+      renderInspector(); // show or hide the Kind field
     },
     'change'
   );
@@ -112,6 +119,7 @@ function addNode(type, x, y, edit = true) {
   state.nodes.push(n);
   sel = { kind: 'node', id: n.id };
   changed();
+  if (type === 'custom') showTab('inspect'); // its Kind field lives in the Selected tab
   if (edit) requestAnimationFrame(() => inlineEdit('node', n.id));
   return n;
 }

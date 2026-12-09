@@ -52,7 +52,8 @@ Paths below are relative to this skill's directory (the folder holding this SKIL
    itself, give the user the URL. Re-running it reuses a server that is already up.
 5. Tell the user how it works, in 3–4 lines: drag components up from the dock at the
    bottom (or double-click the board), drag from the yellow dot on a component's right
-   edge to connect it, double-click to rename, put estimates and APIs in the **Notes** tab,
+   edge to connect it, double-click to rename, use **Custom** for anything not in the dock,
+   put estimates and APIs in the **Notes** tab,
    then press **Request review** (or **Hint** if stuck, **Finish** at the end).
    They can type a question in the message box next to the buttons.
 

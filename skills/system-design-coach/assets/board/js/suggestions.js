@@ -32,7 +32,7 @@ function applyOps(d, ops) {
       } else if (op.op === 'update_node') {
         const n = d.nodes.find(x => x.id === m(op.id));
         if (!n) continue;
-        for (const k of ['label', 'type', 'detail', 'x', 'y']) if (op[k] !== undefined) n[k] = op[k];
+        for (const k of ['label', 'type', 'kind', 'detail', 'x', 'y']) if (op[k] !== undefined) n[k] = op[k];
         if (!TYPES[n.type]) n.type = 'service';
       } else if (op.op === 'update_edge') {
         const e = d.edges.find(x => x.id === m(op.id));
@@ -111,7 +111,11 @@ function mergeDiff(before, after) {
     .map(n => {
       const o = bN[n.id];
       if (!o) return { ...n, _st: 'added' };
-      const ch = o.label !== n.label || o.type !== n.type || (o.detail || '') !== (n.detail || '');
+      const ch =
+        o.label !== n.label ||
+        o.type !== n.type ||
+        (o.kind || '') !== (n.kind || '') ||
+        (o.detail || '') !== (n.detail || '');
       return { ...n, x: o.x, y: o.y, _st: ch ? 'changed' : '' };
     })
     .concat(before.nodes.filter(n => !aN[n.id]).map(n => ({ ...n, _st: 'removed' })));

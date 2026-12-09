@@ -10,7 +10,7 @@ from sdlib import NODE_TYPES, read_json  # noqa: E402
 
 SEVERITIES = {"issue", "suggestion", "good", "question"}
 MODES = {"review", "hint", "final"}
-NODE_FIELDS = {"label", "type", "detail", "x", "y"}
+NODE_FIELDS = {"label", "type", "kind", "detail", "x", "y"}
 EDGE_FIELDS = {"label", "async", "bidir", "from", "to"}
 
 
@@ -82,6 +82,8 @@ def main():
                     errors.append(f"{w}: node id '{n['id']}' already exists; use a new id like s1_cache")
                 if n.get("type") not in NODE_TYPES:
                     errors.append(f"{w}: node.type '{n.get('type')}' not in {sorted(NODE_TYPES)}")
+                elif n.get("type") == "custom" and not str(n.get("kind") or "").strip():
+                    warns.append(f"{w}: custom node without a kind; say what it is, e.g. \"kind\": \"Vector database\"")
                 nodes.add(n.get("id"))
             elif kind == "add_edge":
                 e = op.get("edge") or {}

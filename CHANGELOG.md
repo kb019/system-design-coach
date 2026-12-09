@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A **Custom** component in the dock for anything the 18 types don't cover. You name it and say
+  what it is (its kind), which the board shows under the name. Claude can suggest custom
+  components too.
 - Installable as a Claude Code plugin: `/plugin install system-design-coach --marketplace kb019/system-design-coach`.
   The skill moved to `skills/system-design-coach/`, and `hooks/hooks.json` stops running boards when a
   session ends.

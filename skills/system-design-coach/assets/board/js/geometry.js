@@ -22,7 +22,7 @@ function size(n) {
     const lines = wrapLines(n.label, 28);
     return { w: 220, h: Math.max(48, 22 + lines.length * 18), lines };
   }
-  const len = Math.max(String(n.label || '').length, (TYPES[n.type]?.label || '').length * 0.8);
+  const len = Math.max(String(n.label || '').length, typeLabel(n).length * 0.8);
   return { w: Math.min(270, Math.max(156, len * 7.4 + 66)), h: 60 };
 }
 function center(n) {

@@ -105,7 +105,7 @@ function render() {
         `<rect x="12" y="${s.h / 2 - 15 + dy}" width="30" height="30" rx="8" fill="${t.color}" fill-opacity=".16"/>` +
         `<g transform="translate(18,${s.h / 2 - 9 + dy}) scale(.75)" fill="none" stroke="${t.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n.type] || ICONS.service}</g>` +
         `<text class="lbl" x="52" y="${s.h / 2 - 2 + dy}">${esc(trunc(n.label, 28))}</text>` +
-        `<text class="sub" x="52" y="${s.h / 2 + 14 + dy}">${esc(trunc(n._sub || t.label, 34))}</text>` +
+        `<text class="sub" x="52" y="${s.h / 2 + 14 + dy}">${esc(trunc(n._sub || typeLabel(n), 34))}</text>` +
         (n._pc
           ? `<rect x="${t.cyl ? 14 : 10}" y="${t.cyl ? -1 : 0}" width="${s.w - (t.cyl ? 28 : 20)}" height="3" rx="1.5" fill="${n._pc}"/>`
           : '') +

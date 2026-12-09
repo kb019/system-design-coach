@@ -55,7 +55,7 @@ Applied in order. Ids must match the submitted diagram exactly.
 |---|---|
 | `add_node` | `{"op":"add_node","node":{"id":"s1_x","type":"cache","label":"Redis","detail":"…","x":600,"y":200}}` |
 | `add_edge` | `{"op":"add_edge","edge":{"id":"s1_e1","from":"n3","to":"s1_x","label":"…","async":false,"bidir":false}}` |
-| `update_node` | `{"op":"update_node","id":"n4","label":"…","type":"nosql","detail":"…"}` (only the fields you change) |
+| `update_node` | `{"op":"update_node","id":"n4","label":"…","type":"nosql","kind":"…","detail":"…"}` (only the fields you change) |
 | `update_edge` | `{"op":"update_edge","id":"e3","label":"…","async":true}` (also `from`, `to`, `bidir`) |
 | `remove_node` | `{"op":"remove_node","id":"n7"}`: also removes its connections |
 | `remove_edge` | `{"op":"remove_edge","id":"e5"}` |
@@ -71,6 +71,11 @@ Applied in order. Ids must match the submitted diagram exactly.
 
 ## Node types
 `client, mobile, dns, cdn, lb, gateway, service, worker, cron, cache, sql, nosql, blob,
-search, queue, stream, external, note`
+search, queue, stream, external, custom, note`
+
+Use `custom` for a component that fits none of the others, and say what it is in `kind`,
+which the board shows under its name:
+`{"op":"add_node","node":{"id":"s2_vec","type":"custom","kind":"Vector database","label":"pgvector"}}`.
+The submitted diagram shows a user's custom component as `[custom: <kind>]`.
 
 Dashed (`async: true`) connections mean fire-and-forget/queued, solid means request/response.
