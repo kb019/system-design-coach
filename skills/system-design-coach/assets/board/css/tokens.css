@@ -1,29 +1,57 @@
 /* Colours, fonts and radii, and the two themes (blueprint and paper). */
-:root{
-  --font:"IBM Plex Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-cond:"IBM Plex Sans Condensed","IBM Plex Sans","Arial Narrow",sans-serif;
-  --signal:#FFC94D; --signal-ink:#1B1606;
-  --red:#FF5A5F; --good:#4FD49A; --q:#B79CFF; --sugg:#FFA24C;
-  --add:#4FD49A; --rem:#FF5A5F;
-  --r-sm:6px; --r-md:10px;
+:root {
+  --font: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', sans-serif;
+  --signal: #ffc94d;
+  --signal-ink: #1b1606;
+  --red: #ff5a5f;
+  --good: #4fd49a;
+  --q: #b79cff;
+  --sugg: #ffa24c;
+  --add: #4fd49a;
+  --rem: #ff5a5f;
+  --r-sm: 6px;
+  --r-md: 10px;
 }
-[data-theme="blueprint"]{
-  --board:#14324F; --grid-minor:rgba(170,205,245,.06); --grid-major:rgba(170,205,245,.12);
-  --panel:#0E2238; --panel-2:#132B45; --rule:rgba(191,211,234,.12); --rule-strong:rgba(191,211,234,.22);
-  --ink:#E4ECF6; --muted:#8FA6C1; --faint:#5E7896;
-  --paper:#F4F7FB; --paper-ink:#132338; --paper-muted:#5C6F87;
-  --chalk:#BFD3EA; --chalk-dim:rgba(191,211,234,.55);
-  --field:#0A1B2D; --shadow:0 18px 40px rgba(2,10,20,.45);
-  --tile-shadow:drop-shadow(0 3px 6px rgba(3,14,28,.35));
+[data-theme='blueprint'] {
+  --board: #14324f;
+  --grid-minor: rgba(170, 205, 245, 0.06);
+  --grid-major: rgba(170, 205, 245, 0.12);
+  --panel: #0e2238;
+  --panel-2: #132b45;
+  --rule: rgba(191, 211, 234, 0.12);
+  --rule-strong: rgba(191, 211, 234, 0.22);
+  --ink: #e4ecf6;
+  --muted: #8fa6c1;
+  --faint: #5e7896;
+  --paper: #f4f7fb;
+  --paper-ink: #132338;
+  --paper-muted: #5c6f87;
+  --chalk: #bfd3ea;
+  --chalk-dim: rgba(191, 211, 234, 0.55);
+  --field: #0a1b2d;
+  --shadow: 0 18px 40px rgba(2, 10, 20, 0.45);
+  --tile-shadow: drop-shadow(0 3px 6px rgba(3, 14, 28, 0.35));
 }
-[data-theme="paper"]{
-  --board:#F6F8FB; --grid-minor:rgba(40,95,160,.07); --grid-major:rgba(40,95,160,.15);
-  --panel:#FFFFFF; --panel-2:#F3F6FA; --rule:rgba(20,40,70,.09); --rule-strong:rgba(20,40,70,.16);
-  --ink:#14243A; --muted:#5C6F87; --faint:#94A3B8;
-  --paper:#FFFFFF; --paper-ink:#14243A; --paper-muted:#5C6F87;
-  --chalk:#3F5D80; --chalk-dim:rgba(63,93,128,.6);
-  --field:#FFFFFF; --shadow:0 16px 36px rgba(20,40,70,.16);
-  --tile-shadow:drop-shadow(0 2px 4px rgba(20,40,70,.10));
-  --tile-stroke:rgba(20,40,70,.16);
-  --signal:#F2B533;
+[data-theme='paper'] {
+  --board: #f6f8fb;
+  --grid-minor: rgba(40, 95, 160, 0.07);
+  --grid-major: rgba(40, 95, 160, 0.15);
+  --panel: #ffffff;
+  --panel-2: #f3f6fa;
+  --rule: rgba(20, 40, 70, 0.09);
+  --rule-strong: rgba(20, 40, 70, 0.16);
+  --ink: #14243a;
+  --muted: #5c6f87;
+  --faint: #94a3b8;
+  --paper: #ffffff;
+  --paper-ink: #14243a;
+  --paper-muted: #5c6f87;
+  --chalk: #3f5d80;
+  --chalk-dim: rgba(63, 93, 128, 0.6);
+  --field: #ffffff;
+  --shadow: 0 16px 36px rgba(20, 40, 70, 0.16);
+  --tile-shadow: drop-shadow(0 2px 4px rgba(20, 40, 70, 0.1));
+  --tile-stroke: rgba(20, 40, 70, 0.16);
+  --signal: #f2b533;
 }
