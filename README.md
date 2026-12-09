@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/demo.gif" width="900" alt="Demo: starting a session from the Claude Code terminal, drawing a URL shortener on the board, asking for a review, Claude's redline and scorecard appearing, previewing and applying a suggested cache, then viewing the design on AWS with monthly costs.">
+  <img src="docs/assets/demo.gif" width="900" alt="Demo: typing /system-design-coach in Claude Code, picking a problem, level and mode from the options Claude offers, drawing a URL shortener on the board, asking for a review, Claude's redline and scorecard appearing, previewing and applying a suggested cache, then viewing the design on AWS with monthly costs.">
 </p>
 
 ## Features
