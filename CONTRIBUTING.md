@@ -69,7 +69,7 @@ The skill lives in `skills/system-design-coach/`; paths below are inside it.
 
 Add an entry to [references/problems.md](skills/system-design-coach/references/problems.md) in the same shape as the
 others: a level tag (J, M or S), the prompt, round scale numbers, what a strong answer covers,
-and the traps. Add it to the problem list in `README.md` too.
+and the traps.
 
 ## Testing
 

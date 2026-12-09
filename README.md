@@ -21,7 +21,6 @@
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#problem-bank">Problems</a> ·
   <a href="#development">Development</a>
 </p>
 
@@ -107,14 +106,6 @@ A small local server (`127.0.0.1` only, Python standard library) serves the boar
 in `~/.system-design-coach/<date>-<problem>/`: the brief, your autosaved draft, your latest submission, Claude's
 review, an optional cloud plan, and a `progress.md` once you finish. Claude reads your diagram as data, not as an
 image, so every comment and fix points at a real component. Each review is validated before the board shows it.
-
-## Problem bank
-
-URL shortener · Rate limiter · Notification system · Typeahead · Chat · News feed · Web crawler · Ticket booking ·
-Video platform · Ride sharing · Distributed key-value store · or bring your own system.
-
-Each comes with scale numbers and what a strong answer covers, from junior to senior level:
-[references/problems.md](skills/system-design-coach/references/problems.md).
 
 ## Privacy and security
 
