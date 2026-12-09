@@ -249,10 +249,16 @@
           <div id="status">
             <span class="dot" id="conn"></span><span class="spin"></span><span id="stext">Connecting…</span>
           </div>
-          <textarea id="msg" rows="2" placeholder="Ask your coach something, or explain a choice (optional)"></textarea>
+          <div class="askbox">
+            <textarea
+              id="msg"
+              rows="2"
+              placeholder="Ask your coach something, or explain a choice (optional)"
+            ></textarea>
+            <button class="ask" id="bHint" title="One nudge, no answers">Ask</button>
+          </div>
           <div class="crow">
-            <button class="quiet" id="bHint" title="One nudge, no answers">Ask</button>
-            <button class="quiet" id="bFinish" title="Complete scorecard, what to study next, and a reference solution">
+            <button id="bFinish" title="Complete scorecard, what to study next, and a reference solution">
               Full review
             </button>
             <span class="grow"></span>

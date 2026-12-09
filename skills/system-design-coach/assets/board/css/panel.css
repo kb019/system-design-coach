@@ -38,8 +38,12 @@
   min-height: 0;
 }
 #composer {
+  position: relative;
   border-top: 1px solid var(--rule);
   padding: 12px 16px 16px;
+  background: var(--panel);
+  /* a soft edge so the pane reads as scrolling underneath */
+  box-shadow: 0 -14px 22px -18px rgba(2, 10, 20, 0.55);
 }
 #composer #status {
   font-size: 12.5px;
@@ -50,24 +54,48 @@
   margin-bottom: 9px;
   min-height: 18px;
 }
+/* the message box, with Ask inside it like a send button */
+.askbox {
+  position: relative;
+}
 #msg {
+  display: block;
   resize: none;
-  min-height: 48px;
+  min-height: 52px;
   max-height: 140px;
-  padding: 10px 12px;
+  padding: 10px 70px 10px 12px;
   border-radius: 10px;
+}
+.askbox .ask {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 4px 13px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 7px;
+  background: var(--panel-2);
+}
+.askbox .ask:hover {
+  border-color: var(--signal);
 }
 .crow {
   display: flex;
-  gap: 6px;
-  margin-top: 9px;
+  gap: 8px;
+  margin-top: 10px;
   align-items: center;
 }
 .crow .grow {
   flex: 1;
 }
+.crow button {
+  min-height: 40px;
+  padding: 0 16px;
+  font-weight: 500;
+}
 .crow .primary {
-  padding: 7px 16px;
+  padding: 0 18px;
+  font-weight: 600;
 }
 .dot {
   width: 7px;
@@ -161,19 +189,20 @@
 .tabs {
   display: flex;
   gap: 2px;
-  margin: 14px 14px 0;
-  padding: 3px;
+  margin: 12px 14px 0;
+  padding: 4px;
   background: var(--panel-2);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .tab {
   flex: 1;
+  min-height: 36px;
   border: none;
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 6px 4px;
   color: var(--muted);
   font-weight: 500;
-  font-size: 13px;
+  font-size: 13.5px;
   position: relative;
 }
 .tab:hover {
@@ -183,7 +212,10 @@
 .tab.on {
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  font-weight: 600;
+  box-shadow:
+    inset 0 -2px 0 var(--signal),
+    0 1px 3px rgba(0, 0, 0, 0.18);
 }
 .tab .pip {
   position: absolute;
@@ -201,7 +233,7 @@
 .pane {
   display: none;
   overflow: auto;
-  padding: 16px 18px 40px;
+  padding: 18px 18px 28px;
   flex: 1;
 }
 .pane.on {
@@ -214,11 +246,22 @@
   letter-spacing: -0.015em;
   line-height: 1.25;
 }
+/* section headings: a label with a hairline running to the edge */
 .pane h4 {
-  margin: 22px 0 6px;
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 24px 0 8px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--muted);
+  letter-spacing: 0.01em;
+  color: var(--chalk);
+}
+.pane h4::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
 }
 .pane ul {
   margin: 4px 0;

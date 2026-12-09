@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A cleaner coach panel: taller tabs with a yellow underline on the active one, section headings
+  with a hairline rule, Ask inside the message box, Full review as a proper button, and a soft
+  edge above the composer.
 - **End session** is now **Full review**: the complete scorecard, what to study next and a
   reference solution, without ending the session. You can keep improving the design and ask
   for another; `progress.md` keeps the newest scores.
