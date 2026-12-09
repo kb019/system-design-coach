@@ -9,11 +9,8 @@
   }
 }
 @media (max-width: 1180px) {
-  #app {
-    grid-template-columns: 1fr 340px;
-  }
-  #toast {
-    left: calc((100% - 340px) / 2);
+  :root {
+    --side-default: 340px;
   }
   .pitem {
     width: 34px;

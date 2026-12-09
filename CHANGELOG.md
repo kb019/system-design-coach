@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The coach panel is resizable: drag its left edge (or focus it and use the arrow keys),
+  double-click to reset. Your width is remembered.
 - Clearer button names: **Hint** is now **Ask**, **Request review** is **Review my design**, and
   **Finish** is **End session**. They work as before.
 - The Coach tab shows the whole conversation: your messages, earlier reviews (collapsed and

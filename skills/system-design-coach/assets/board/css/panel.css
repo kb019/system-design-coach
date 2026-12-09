@@ -1,6 +1,36 @@
 /* The coach panel on the right: tabs, panes, feedback, cloud tab and composer, plus the toast. */
 /* side panel */
+/* drag handle on the panel's left edge: drag, arrow keys, double-click to reset */
+#sideResize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -7px;
+  width: 14px;
+  z-index: 6;
+  cursor: col-resize;
+  touch-action: none;
+}
+#sideResize::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.12s;
+}
+#sideResize:hover::after,
+#sideResize.drag::after,
+#sideResize:focus-visible::after {
+  background: var(--signal);
+}
+#sideResize:focus-visible {
+  outline: none;
+}
 #side {
+  position: relative;
   background: var(--panel);
   border-left: 1px solid var(--rule);
   display: flex;
@@ -383,7 +413,7 @@ code {
 }
 #toast {
   position: fixed;
-  left: calc((100% - 400px) / 2);
+  left: calc((100% - var(--side-w, var(--side-default))) / 2);
   bottom: 88px;
   transform: translateX(-50%) translateY(10px);
   background: var(--paper);

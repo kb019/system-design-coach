@@ -2,7 +2,7 @@
 /* ---------- layout: full board + coach panel ---------- */
 #app {
   display: grid;
-  grid-template-columns: 1fr 400px;
+  grid-template-columns: 1fr var(--side-w, var(--side-default));
   height: 100vh;
 }
 .float {

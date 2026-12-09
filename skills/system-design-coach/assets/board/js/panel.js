@@ -1,6 +1,48 @@
 'use strict';
 /* Coach panel tabs, the Notes tab, the Brief tab, the timer and the interview-stage checklist. */
 
+/* ---------- resizable coach panel ---------- */
+const SIDE_MIN = 300;
+const sideMax = () => Math.max(SIDE_MIN, Math.min(900, Math.round(window.innerWidth * 0.6)));
+/* null resets to the default width (400 px, or 340 px on narrow screens). */
+function setSideWidth(w, save = true) {
+  const root = document.documentElement.style;
+  if (w == null) root.removeProperty('--side-w');
+  else root.setProperty('--side-w', Math.round(Math.min(sideMax(), Math.max(SIDE_MIN, w))) + 'px');
+  if (save) saveStore('sdc-side-w', w == null ? null : parseInt(root.getPropertyValue('--side-w'), 10));
+}
+(function sideResizer() {
+  const handle = $('#sideResize'),
+    sideWidth = () => $('#side').getBoundingClientRect().width;
+  const saved = loadStore('sdc-side-w', null);
+  if (saved) setSideWidth(saved, false);
+  handle.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    handle.setPointerCapture(ev.pointerId);
+    handle.classList.add('drag');
+    const move = e => setSideWidth(window.innerWidth - e.clientX, false);
+    const up = () => {
+      handle.classList.remove('drag');
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      setSideWidth(sideWidth());
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+  });
+  handle.addEventListener('dblclick', () => setSideWidth(null));
+  handle.addEventListener('keydown', ev => {
+    if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+    ev.preventDefault();
+    setSideWidth(sideWidth() + (ev.key === 'ArrowLeft' ? 24 : -24));
+  });
+  // Keep a saved width within bounds when the window shrinks.
+  window.addEventListener('resize', () => {
+    const s = loadStore('sdc-side-w', null);
+    if (s) setSideWidth(s, false);
+  });
+})();
+
 /* ---------- tabs, notes, problem ---------- */
 const currentTab = () => document.querySelector('.tab.on')?.dataset.tab;
 function showTab(name) {

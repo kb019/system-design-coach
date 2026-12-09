@@ -1,5 +1,6 @@
 /* Colours, fonts and radii, and the two themes (blueprint and paper). */
 :root {
+  --side-default: 400px; /* coach panel width; the user can drag it wider or narrower */
   --font: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-cond: 'IBM Plex Sans Condensed', 'IBM Plex Sans', 'Arial Narrow', sans-serif;
   --signal: #ffc94d;
