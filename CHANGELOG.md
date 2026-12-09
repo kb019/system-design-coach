@@ -8,8 +8,8 @@
   New sessions read the most recent few.
 - Submissions are no longer copied to `history/`. Nothing read those copies; the latest
   submission is still in `submission.json`.
-- When Claude Code exits, a `SessionEnd` hook stops any running boards, and a waiting
-  `wait_for_submission.py` exits once its board is gone.
+- When Claude Code exits, a `SessionEnd` hook stops any running boards and any
+  `wait_for_submission.py` still waiting (it records its process in `wait.pid`).
 - `--stop` only stops this session's board. Before, a leftover `server.json` could send the
   stop signal to the wrong process when another session's board used the same port.
 

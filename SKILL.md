@@ -65,8 +65,7 @@ Repeat until the user presses **Finish** or says they're done:
    Run it **in the background**, so you can keep talking to the user while it waits; you
    are notified when it exits. When the user presses a button, it prints the diagram as
    text (components with ids, connections, notes, the user's message, and some automatic
-   heuristic checks) and exits. On `TIMEOUT` (after 9 minutes) just run it again. On
-   `BOARD CLOSED`, the board stopped: don't wait again until you've restarted it. If the
+   heuristic checks) and exits. On `TIMEOUT` (after 9 minutes) just run it again. If the
    user types to you in the terminal meanwhile, answer them and leave the wait running.
    Keep only one wait running at a time. To look at the work in progress without a
    submission, run it with `--current` (this returns at once, so no background needed).

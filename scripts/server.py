@@ -156,8 +156,26 @@ def board_alive(state_dir, timeout=1.5):
     return h if h and h.get("dir") == str(Path(state_dir).resolve()) else None
 
 
+def stop_wait(state_dir):
+    """End a running wait_for_submission.py for this session, using the wait.pid it writes."""
+    pid_file = Path(state_dir) / "wait.pid"
+    info = read_json(pid_file) or {}
+    # A wait killed without cleaning up leaves wait.pid behind; once it is past its end time,
+    # the pid may belong to another program by now, so only trust a fresh one.
+    if info.get("pid") and time.time() < float(info.get("until") or 0):
+        try:
+            os.kill(int(info["pid"]), signal.SIGTERM)
+        except (OSError, ValueError):
+            pass
+    try:
+        pid_file.unlink()
+    except OSError:
+        pass
+
+
 def stop_board(state_dir, timeout=1.5):
-    """Stop this session's board if it is running, and remove its server.json. True if one was stopped."""
+    """Stop this session's board and its wait, and remove server.json. True if a board was stopped."""
+    stop_wait(state_dir)
     h = board_alive(state_dir, timeout)
     if h:
         try:
