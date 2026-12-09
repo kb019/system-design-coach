@@ -34,7 +34,8 @@
 - **One-click fixes.** Suggested changes preview on your diagram (green added, red removed) and apply with undo.
 - **A real rubric.** Scores from 1 to 4 on eight dimensions, from requirements and estimates to scalability, reliability and trade-offs, calibrated from junior to staff.
 - **Learn or interview mode.** Learn mode asks before it tells and gives hints. Interview mode probes like an interviewer and keeps its suggestions for the end.
-- **Cloud view.** See the design as AWS, Google Cloud or Azure services, with rough monthly costs.
+- **Cloud view.** Ask *"how would this run on AWS, Google Cloud and Azure?"* and the board shows each component as that
+  cloud's service, with rough monthly costs side by side.
 - **Remembers your weak spots.** Each session saves its scores, and the next one steers toward what you need to practise.
 
 ## Install
@@ -82,6 +83,9 @@ estimates and APIs in **Notes**, then press:
 | **Hint** | One nudge. No scores, no answers. |
 | **Request review** | Comments, redlines, scores and suggested fixes for the stage you're at. |
 | **Finish** | The final scorecard, your top three things to study, and a reference solution. |
+
+To compare clouds, type *"how would this run on AWS, Google Cloud and Azure?"* in the message box next to the buttons
+and press Enter, or ask in the terminal. A switch appears above the board once Claude has mapped the design.
 
 <table>
   <tr>
