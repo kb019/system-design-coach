@@ -1,7 +1,8 @@
 /* Reduced motion and narrow screens. */
 @media (prefers-reduced-motion: reduce) {
   .edge .line.async,
-  .spin {
+  .spin,
+  .tabspin {
     animation: none;
   }
   #toast {

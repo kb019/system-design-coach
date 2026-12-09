@@ -48,12 +48,15 @@ const currentTab = () => document.querySelector('.tab.on')?.dataset.tab;
 function showTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+  // Talking to the coach (status, message box, Ask and the review buttons) happens on the Coach tab only.
+  $('#composer').classList.toggle('compact', name !== 'feedback');
   if (name === 'feedback') {
     $('#fbpip').classList.remove('show');
     scrollToLatest();
   }
 }
 document.querySelectorAll('.tab').forEach(t => (t.onclick = () => showTab(t.dataset.tab)));
+$('#composer').classList.toggle('compact', currentTab() !== 'feedback');
 document.querySelectorAll('[data-note]').forEach(ta => {
   let cp = false;
   ta.addEventListener('focus', () => {

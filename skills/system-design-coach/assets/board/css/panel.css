@@ -58,6 +58,9 @@
 .askbox {
   position: relative;
 }
+#composer.compact {
+  display: none;
+}
 #msg {
   display: block;
   resize: none;
@@ -228,6 +231,21 @@
   display: none;
 }
 .tab .pip.show {
+  display: block;
+}
+.tab .tabspin {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--rule-strong);
+  border-top-color: var(--signal);
+  border-radius: 50%;
+  animation: sp 0.9s linear infinite;
+  display: none;
+}
+.tab .tabspin.show {
   display: block;
 }
 .pane {

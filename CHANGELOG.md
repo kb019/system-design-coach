@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The bottom bar (status, message box, Ask, Full review and Review my design) shows only on the
+  Coach tab. While the coach is working, a spinner on the Coach tab shows it from any tab.
 - New tagline: "Draw your design and get it reviewed by Claude." on the website, in the README and
   in the header banner.
 - A project website in `docs/` (`index.html`, `site.css`, `site.js`), ready for GitHub Pages: the

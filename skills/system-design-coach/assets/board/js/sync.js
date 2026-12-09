@@ -29,6 +29,8 @@ function updateStatus() {
   const st = $('#status'),
     tx = $('#stext');
   st.classList.toggle('waiting', !!waitingFor && online);
+  // The composer lives on the Coach tab; a spinner on its label shows the wait from any other tab.
+  $('#fbspin').classList.toggle('show', !!waitingFor && online);
   if (!online) {
     tx.textContent = 'Not connected. Is Claude Code still running?';
     return;
