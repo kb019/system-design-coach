@@ -7,6 +7,9 @@
   #toast {
     transition: none;
   }
+  .turn.enter {
+    animation: none;
+  }
 }
 @media (max-width: 1180px) {
   :root {

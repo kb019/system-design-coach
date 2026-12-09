@@ -535,6 +535,16 @@ code {
 .turn {
   margin: 0 0 14px;
 }
+/* a new message or review slides into the thread */
+.turn.enter {
+  animation: turnIn 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes turnIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
 .turn.you {
   margin-left: 32px;
   padding: 9px 12px;

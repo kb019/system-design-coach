@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New messages and reviews slide into the Coach thread, and the jump to the latest reply scrolls
+  smoothly. Only new items move, never on page load or a redraw; both are off with reduced motion.
 - A cleaner coach panel: taller tabs with a yellow underline on the active one, section headings
   with a hairline rule, Ask inside the message box, Full review as a proper button, and a soft
   edge above the composer.

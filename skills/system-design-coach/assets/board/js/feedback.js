@@ -69,17 +69,17 @@ function reviewBody(r, live) {
   return h;
 }
 function youTurn(t) {
-  return `<div class="turn you"><div class="who">You · ${ASKED[t.mode] || 'Submitted'} · v${esc(t.version)}</div>${t.message ? `<div class="msg">${inline(esc(t.message))}</div>` : ''}</div>`;
+  return `<div class="turn you" data-k="you-${esc(t.version)}"><div class="who">You · ${ASKED[t.mode] || 'Submitted'} · v${esc(t.version)}</div>${t.message ? `<div class="msg">${inline(esc(t.message))}</div>` : ''}</div>`;
 }
 function pastTurn(r) {
   const counts = [
     r.annotations?.length && plural(r.annotations.length, 'comment'),
     r.suggestions?.length && plural(r.suggestions.length, 'suggestion'),
   ].filter(Boolean);
-  return `<details class="turn past"><summary><b>${MODE_NAME[r.mode] || 'Review'}</b> · v${esc(r.for_version)}${counts.length ? ' · ' + counts.join(' · ') : ''}</summary><div class="pastbody">${reviewBody(r, false)}</div></details>`;
+  return `<details class="turn past" data-k="coach-${esc(r.for_version)}"><summary><b>${MODE_NAME[r.mode] || 'Review'}</b> · v${esc(r.for_version)}${counts.length ? ' · ' + counts.join(' · ') : ''}</summary><div class="pastbody">${reviewBody(r, false)}</div></details>`;
 }
 function liveTurn() {
-  return `<section class="turn live" id="liveTurn"><div class="coachhead"><span class="av">${COACH_MARK}</span><div><b>${MODE_NAME[review.mode] || 'Review'}</b><span>Your coach, on version ${esc(review.for_version)}</span></div></div>${reviewBody(review, true)}</section>`;
+  return `<section class="turn live" id="liveTurn" data-k="coach-${esc(review.for_version)}"><div class="coachhead"><span class="av">${COACH_MARK}</span><div><b>${MODE_NAME[review.mode] || 'Review'}</b><span>Your coach, on version ${esc(review.for_version)}</span></div></div>${reviewBody(review, true)}</section>`;
 }
 
 function renderFeedback() {
@@ -101,10 +101,19 @@ function renderFeedback() {
   }
   if (review && !liveShown) h += liveTurn(); // a review that hasn't reached the conversation yet
   if (waitingFor)
-    h += `<div class="turn pending"><span class="spin"></span>Claude is reviewing version ${esc(waitingFor)}…</div>`;
+    h += `<div class="turn pending" data-k="pending-${esc(waitingFor)}"><span class="spin"></span>Claude is reviewing version ${esc(waitingFor)}…</div>`;
   const top = el.scrollTop;
   el.innerHTML = h;
   el.scrollTop = top;
+  // Slide in only what's new: the thread is redrawn often, and nothing should move on page load.
+  // A reply often triggers two redraws back to back; keep sliding through the second one.
+  const now = performance.now();
+  el.querySelectorAll('[data-k]').forEach(n => {
+    const k = n.dataset.k;
+    if (!seenTurns.has(k) && !firstPoll) enteredAt.set(k, now);
+    seenTurns.add(k);
+    if (now - (enteredAt.get(k) ?? -1e9) < 300) n.classList.add('enter');
+  });
   el.querySelectorAll('.ann').forEach(
     a =>
       (a.onclick = () => {
@@ -132,14 +141,27 @@ function renderFeedback() {
   );
   if ($('#bRef')) $('#bRef').onclick = () => toggleRef(!showRef);
 }
+const seenTurns = new Set(); // thread items already shown, so only new ones slide in
+const enteredAt = new Map(); // when each new item first appeared
+const scrollBehavior = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+/* Scroll on the next frame: a reply often redraws the thread twice in a row, and a redraw
+   restores the old scroll position, which would cancel a smooth scroll already under way. */
 function scrollToLatest() {
-  const live = $('#liveTurn'),
-    pane = $('#p-feedback');
-  if (live) pane.scrollTop += live.getBoundingClientRect().top - pane.getBoundingClientRect().top - 8;
+  requestAnimationFrame(() => {
+    const live = $('#liveTurn'),
+      pane = $('#p-feedback');
+    if (live)
+      pane.scrollTo({
+        top: pane.scrollTop + live.getBoundingClientRect().top - pane.getBoundingClientRect().top - 8,
+        behavior: scrollBehavior(),
+      });
+  });
 }
 function scrollToEnd() {
-  const pane = $('#p-feedback');
-  pane.scrollTop = pane.scrollHeight;
+  requestAnimationFrame(() => {
+    const pane = $('#p-feedback');
+    pane.scrollTo({ top: pane.scrollHeight, behavior: scrollBehavior() });
+  });
 }
 function onReview(isNew) {
   renderStages();
