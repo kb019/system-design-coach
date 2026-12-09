@@ -1,128 +1,179 @@
-<p align="center">
+<div align="center">
+
+<h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-header-dark.svg">
     <img src="docs/assets/readme-header-light.svg" alt="System Design Coach. Draw the system. Claude marks it up." width="640">
   </picture>
-</p>
+</h1>
 
-<p align="center">
-  <a href="#install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/claude_code-plugin-FFC94D?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="skills/system-design-coach/scripts/server.py"><img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8+-3A78FF?style=for-the-badge&logo=python&logoColor=white&labelColor=0B0B0C"></a>
-  <a href="#development"><img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-3DDC97?style=for-the-badge&labelColor=0B0B0C"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8FA6C1?style=for-the-badge&labelColor=0B0B0C"></a>
-</p>
+**Practise system design on a live whiteboard that Claude reviews.**<br>
+You draw the architecture. Claude redlines it, scores it, and hands you fixes you apply in one click.
 
-<p align="center">
-  <b>Practise system design on a live whiteboard that Claude reviews.</b><br>
-  You draw the architecture. Claude redlines the problems, scores it, and suggests fixes you apply in one click.
-</p>
+[![Claude Code plugin](https://img.shields.io/badge/claude_code-plugin-bf4520?style=flat-square)](#install)
+[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-555555?style=flat-square)](skills/system-design-coach/scripts/server.py)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-555555?style=flat-square)](#architecture)
+[![Version](https://img.shields.io/badge/version-0.1.0-555555?style=flat-square)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555555?style=flat-square)](LICENSE)
 
-<p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#development">Development</a>
-</p>
+**[Install](#install)** · **[Quickstart](#quickstart)** · **[How it works](#how-it-works)** · **[Contributing](CONTRIBUTING.md)**
 
-<p align="center">
-  <img src="docs/assets/demo.gif" width="900" alt="Demo: typing /system-design-coach in Claude Code, picking a problem, level and mode from the options Claude offers, drawing a URL shortener on the board, asking for a review, Claude's redline and scorecard appearing, previewing and applying a suggested cache, then viewing the design on AWS with monthly costs.">
-</p>
+<code>/plugin install system-design-coach --marketplace kb019/system-design-coach</code>
 
-## Features
+<br><br>
 
-- **Feedback on the board, not in a paragraph.** Comments are pinned to the component they're about, and problems get a red-pen ring.
-- **One-click fixes.** Suggested changes preview on your diagram (green added, red removed) and apply with undo.
-- **A real rubric.** Scores from 1 to 4 on eight dimensions, from requirements and estimates to scalability, reliability and trade-offs, calibrated from junior to staff.
-- **Learn or interview mode.** Learn mode asks before it tells and gives hints. Interview mode probes like an interviewer and keeps its suggestions for the end.
-- **Cloud view.** Ask *"how would this run on AWS, Google Cloud and Azure?"* and the board shows each component as that
-  cloud's service, with rough monthly costs side by side.
-- **Remembers your weak spots.** Each session saves its scores, and the next one steers toward what you need to practise.
+<img src="docs/assets/demo.gif" width="900" alt="Demo: typing /system-design-coach in Claude Code, picking a problem, level and mode from the options Claude offers, drawing a URL shortener on the board, asking for a review, Claude's redline and scorecard appearing, previewing and applying a suggested cache, then viewing the design on AWS with monthly costs.">
+
+</div>
+
+Ask Claude Code for a session, in your own words:
+
+- *"Give me a mock system design interview."*
+- *"I want to practise a rate limiter, junior level, learn mode."*
+- *"Review the notification service I'm about to draw."*
+
+A board opens in your browser. You drag in components, connect them and write your estimates. Claude reads the
+diagram as data, not as a picture, so every comment lands on a real component and every fix is an edit you can
+preview, apply or undo. No accounts, no extra services, nothing to install but the skill.
+
+---
 
 ## Install
 
-Requires [Claude Code](https://claude.com/claude-code), Python 3.8+, and a browser. No other dependencies.
-
-**As a plugin (recommended)**
+You need [Claude Code](https://claude.com/claude-code), Python 3.8+, and a browser.
 
 ```text
 /plugin install system-design-coach --marketplace kb019/system-design-coach
 ```
 
-On Claude Code older than 2.1.275, add the marketplace first:
+Restart Claude Code, then ask for a session. Other ways to install:
+
+<details>
+<summary><b>Claude Code older than 2.1.275</b></summary>
+
+Add the marketplace first, then install from it:
 
 ```text
 /plugin marketplace add kb019/system-design-coach
 /plugin install system-design-coach@system-design-coach
 ```
 
-**As a skill**
+</details>
+
+<details>
+<summary><b>As a plain skill (macOS / Linux)</b></summary>
+
+Clone the repo and link the skill into your skills folder. `git pull` keeps it up to date.
 
 ```bash
 git clone https://github.com/kb019/system-design-coach.git
 ln -s "$PWD/system-design-coach/skills/system-design-coach" ~/.claude/skills/system-design-coach
 ```
 
-On Windows, replace the second line with
-`cmd /c mklink /J "%USERPROFILE%\.claude\skills\system-design-coach" "%CD%\system-design-coach\skills\system-design-coach"`.
+</details>
 
-## Quick start
+<details>
+<summary><b>As a plain skill (Windows)</b></summary>
 
-Ask Claude Code for a session, in your own words or with the command:
+Same idea, with a directory junction instead of a symlink:
 
-```text
-> give me a mock system design interview
-> /system-design-coach URL shortener, mid level, learn mode
+```powershell
+git clone https://github.com/kb019/system-design-coach.git
+cmd /c mklink /J "$env:USERPROFILE\.claude\skills\system-design-coach" "$PWD\system-design-coach\skills\system-design-coach"
 ```
 
-As a plugin, the command is `/system-design-coach:system-design-coach`. Claude agrees a problem with you and opens
-the board at `http://127.0.0.1:8765`. Drag components up from the dock, connect them from the yellow dot, put
-estimates and APIs in **Notes**, then press:
+</details>
+
+<details>
+<summary><b>Uninstall</b></summary>
+
+Ask Claude to *"uninstall the system design coach"*. It asks whether to keep your saved sessions, stops any running
+board, and removes the skill. For a plugin install, finish with:
+
+```text
+/plugin uninstall system-design-coach@system-design-coach
+```
+
+</details>
+
+---
+
+## How it compares
+
+| | Reading an article | A mock interview on a call | System Design Coach |
+|---|---|---|---|
+| Feedback | none | a paragraph at the end | pinned to the component it's about |
+| Corrections | none | "you should add a queue" | previewed on your diagram, applied in one click |
+| Scoring | none | a gut feeling | 1–4 on eight rubric dimensions |
+| When you're stuck | reread | wait for a hint | **Ask** any time |
+| Next session | starts from zero | starts from zero | picks up your weak spots |
+
+The coach reviews what's on the board, not what you meant to draw. Commit to a design and let it be marked up: the
+more you write down (estimates, APIs, the data model), the sharper the review.
+
+---
+
+## What it does
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/board-paper.png" alt="The board in the light paper theme, with the problem brief and the interview-stage checklist."><br>
+      <b>The brief and your notes</b><br>
+      <sub>Requirements, scale, and an interview-stage checklist</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/board-cloud.png" alt="The design mapped to AWS services, with monthly costs compared across AWS, Google Cloud and Azure."><br>
+      <b>The cloud view</b><br>
+      <sub>Your design as AWS, Google Cloud or Azure services, with rough costs</sub>
+    </td>
+  </tr>
+</table>
+
+- **Redlines on the board.** Problems get a red-pen ring; questions and good calls get badges.
+- **One-click fixes.** Suggestions preview in place (green added, red removed) and apply with undo.
+- **A real rubric.** Requirements, estimates, API and data model, architecture, scalability, reliability,
+  consistency, and trade-offs, calibrated from junior to staff.
+- **Learn or interview mode.** Learn mode asks before it tells. Interview mode probes and saves its suggestions for
+  the end.
+- **The whole conversation.** The Coach tab keeps every question and review, with the latest one live.
+- **Any component.** 18 built-in types, plus **Custom** for anything else: name it and say what it is.
+
+---
+
+## Quickstart
+
+```text
+> /system-design-coach
+```
+
+Claude offers a few problems, asks your level and mode, and opens the board at `http://127.0.0.1:8765`. Drag
+components up from the dock, connect them from the yellow dot, put estimates and APIs in **Notes**, then:
 
 | Button | You get |
 |---|---|
-| **Ask** | One nudge. No scores, no answers. |
-| **Review my design** | Comments, redlines, scores and suggested fixes for the stage you're at. |
-| **Full review** | The complete scorecard, your top three things to study, and a reference solution. You can keep going afterwards. |
+| **Review my design** | Comments, redlines, scores and suggested fixes for the stage you're at |
+| **Ask** | One nudge when you're stuck; type a question first to point it at what you need |
+| **Full review** | The complete scorecard, your top three things to study, and a reference solution |
 
-To compare clouds, type *"how would this run on AWS, Google Cloud and Azure?"* in the message box next to the buttons
-and press Enter, or ask in the terminal. A switch appears above the board once Claude has mapped the design.
+To compare clouds, type *"how would this run on AWS, Google Cloud and Azure?"* in the message box. A switch appears
+above the board once Claude has mapped the design.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/assets/board-paper.png" alt="The board in the light paper theme, with the problem brief and the interview-stage checklist."></td>
-    <td width="50%"><img src="docs/assets/board-cloud.png" alt="The design mapped to AWS services, with monthly costs compared across AWS, Google Cloud and Azure."></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Paper theme with the brief</sub></td>
-    <td align="center"><sub>Cloud view with cost comparison</sub></td>
-  </tr>
-</table>
+---
 
 ## How it works
 
 ```text
- board ──Ask / Review / End──▶ submission.json ──▶ Claude reads the diagram as text
-   ▲                                                          │
-   └──────── board refreshes every 2 s ◀──── review.json ◀────┘ Claude writes the review
+ board ──Ask / Review / Full review──▶ submission.json ──▶ Claude reads the diagram as text
+   ▲                                                               │
+   └──────── board refreshes every 2 s ◀──── review.json ◀─────────┘ Claude writes the review
 ```
 
-A small local server (`127.0.0.1` only, Python standard library) serves the board and saves everything as plain JSON
-in `~/.system-design-coach/<date>-<problem>/`: the brief, your autosaved draft, your latest submission, Claude's
-review, the conversation so far, an optional cloud plan, and a `progress.md` once you finish. Claude reads your diagram as data, not as an
-image, so every comment and fix points at a real component. Each review is validated before the board shows it.
+A small local server serves the board and keeps each session as plain JSON in
+`~/.system-design-coach/<date>-<problem>/`: the brief, your autosaved draft, your latest submission, Claude's review,
+the conversation, an optional cloud plan, and a `progress.md`. Each review is validated before the board shows it.
 
-## Privacy and security
-
-- Runs locally. The board binds to `127.0.0.1` and rejects requests from other sites.
-- Your sessions stay in `~/.system-design-coach/`. No telemetry; the only outside request is for fonts.
-- Claude never creates cloud resources unless you ask. See [SECURITY.md](SECURITY.md) to report a vulnerability.
-
-## Uninstall
-
-Ask Claude to **uninstall the system design coach**. It asks whether to keep your saved sessions, stops any running
-board, and removes the skill. For a plugin install, finish with `/plugin uninstall system-design-coach@system-design-coach`.
-
-## Development
+### Architecture
 
 ```text
 .claude-plugin/              plugin and marketplace manifests
@@ -134,8 +185,42 @@ skills/system-design-coach/
   references/                rubric, problem bank, review and cloud formats
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to run the board without Claude, test a change, or add a problem.
-Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+---
+
+## What this skill accesses
+
+- **Your browser, locally.** The board runs on `127.0.0.1` and rejects requests from other sites.
+- **One folder.** Sessions live in `~/.system-design-coach/`. Nothing is sent anywhere except through your normal
+  Claude Code conversation. The board loads its fonts from Google Fonts; no other outside requests, no telemetry.
+- **Your repo, only when asked.** In the cloud view, Claude writes starter infrastructure code if you ask for it. It
+  never creates cloud resources.
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+---
+
+## It's working if…
+
+- The board opens on its own, or Claude gives you a `http://127.0.0.1:…` link.
+- The status line at the bottom of the coach panel shows a green dot.
+- After **Review my design**, comments and red rings appear within a few seconds of Claude finishing.
+
+If nothing comes back, check the terminal: Claude may be waiting for an answer from you.
+
+---
+
+## When *not* to use this skill
+
+- **Low-level design.** Class diagrams, design patterns and code structure aren't what it's built for.
+- **Production architecture sign-off.** It's a coach. Its cloud costs are rough estimates, not quotes.
+- **Drawing for its own sake.** If you just need a diagram, a diagramming tool is faster.
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome, especially new practice problems. See [CONTRIBUTING.md](CONTRIBUTING.md) to
+run the board without Claude, test a change, or add a problem. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 **Roadmap:** a repo mode that maps your real codebase so you can redraw it from memory, and real cloud pricing
 through the AWS Pricing MCP server or Infracost.
