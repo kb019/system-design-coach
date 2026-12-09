@@ -54,12 +54,13 @@ Paths below are relative to this skill's directory (the folder holding this SKIL
    bottom (or double-click the board), drag from the yellow dot on a component's right
    edge to connect it, double-click to rename, use **Custom** for anything not in the dock,
    put estimates and APIs in the **Notes** tab,
-   then press **Review my design** (or **Ask** if stuck, **End session** at the end).
+   then press **Review my design** (or **Ask** if stuck, and **Full review** for the complete
+   scorecard and a reference solution).
    They can type a question in the message box next to the buttons.
 
 ## 2. The review loop
 
-Repeat until the user presses **End session** or says they're done:
+Repeat until the user says they're done:
 
 1. **Wait for a submission**:
    `python3 scripts/wait_for_submission.py --dir <session-dir>`
@@ -74,7 +75,7 @@ Repeat until the user presses **End session** or says they're done:
    problem's entry in `references/problems.md`. The submission's `mode` sets your job:
    - `hint`: one nudge from the hint ladder in the rubric. No scores. Don't reveal the answer.
    - `review`: full review of what's there *for the stage they're at*.
-   - `final`: full scorecard, strengths, the top 3 things to study, and a
+   - `final` (the **Full review** button): full scorecard, strengths, the top 3 things to study, and a
      `reference_diagram` showing a strong solution. Read `conversation.jsonl` in the session
      folder (every submission and review so far) and say in a line or two how the design
      evolved and which earlier comments they acted on.
@@ -113,14 +114,18 @@ repo. Validate it, and never create cloud resources unless the user explicitly s
 
 ## 3. Wrap up
 
-After the final review:
-1. Write `progress.md` in the session folder: date, problem, level, mode, scores per
-   dimension, the 2–3 weak spots and what to practise next. Keep it short.
+A full review doesn't end the session: after one, write or update `progress.md`, then keep
+waiting, since the user may keep improving the design and ask for another. The session ends
+when the user says they're done.
+1. Write or update `progress.md` in the session folder: date, problem, level, mode, scores per
+   dimension, the 2–3 weak spots and what to practise next. Keep it short; after a later full
+   review, replace it with the newest scores.
 2. At the start of a later session, read the `progress.md` of the 3–5 most recent sessions
    in `~/.system-design-coach/` (folder names start with the date, so sort by name), if any,
    and steer the problem choice and your focus toward weak spots that keep coming back.
    Say so in one line.
-3. The server can be left running or stopped: `python3 scripts/server.py --dir <session-dir> --stop`.
+3. When the user says they're done, the server can be left running or stopped:
+   `python3 scripts/server.py --dir <session-dir> --stop`.
 
 ## Uninstall
 

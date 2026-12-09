@@ -13,7 +13,7 @@ $('#bTheme').onclick = () => setTheme(document.documentElement.dataset.theme ===
 $('#bReview').onclick = () => submit('review');
 $('#bHint').onclick = () => submit('hint');
 $('#bFinish').onclick = () => {
-  if (confirmFinish()) submit('final');
+  submit('final');
 };
 $('#bUndo').onclick = undo;
 $('#bRedo').onclick = redo;

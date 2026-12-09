@@ -1,8 +1,8 @@
 'use strict';
 /* The Coach tab: the conversation so far, with Claude's latest review live (redlines, Preview, Apply). */
 
-const MODE_NAME = { review: 'Review', hint: 'Hint', final: 'Final review' };
-const ASKED = { review: 'Requested a review', hint: 'Asked for a hint', final: 'Finished' };
+const MODE_NAME = { review: 'Review', hint: 'Hint', final: 'Full review' };
+const ASKED = { review: 'Requested a review', hint: 'Asked for a hint', final: 'Asked for a full review' };
 const COACH_MARK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--signal)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v3.5a2 2 0 0 0 2 2H17.5V15"/></svg>`;
 
 function targetName(id) {
@@ -160,7 +160,7 @@ function onReview(isNew) {
       review.mode === 'hint'
         ? 'Claude sent a hint'
         : review.mode === 'final'
-          ? 'Your final review is ready'
+          ? 'Your full review is ready'
           : "Claude's review is ready"
     );
   }

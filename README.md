@@ -82,7 +82,7 @@ estimates and APIs in **Notes**, then press:
 |---|---|
 | **Ask** | One nudge. No scores, no answers. |
 | **Review my design** | Comments, redlines, scores and suggested fixes for the stage you're at. |
-| **End session** | The final scorecard, your top three things to study, and a reference solution. |
+| **Full review** | The complete scorecard, your top three things to study, and a reference solution. You can keep going afterwards. |
 
 To compare clouds, type *"how would this run on AWS, Google Cloud and Azure?"* in the message box next to the buttons
 and press Enter, or ask in the terminal. A switch appears above the board once Claude has mapped the design.

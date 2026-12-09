@@ -94,31 +94,12 @@ async function submit(mode) {
     scrollToEnd();
     setOnline(true);
     toast(
-      mode === 'hint'
-        ? 'Asked for a hint'
-        : mode === 'final'
-          ? 'Sent for your final review'
-          : 'Sent to Claude for review'
+      mode === 'hint' ? 'Asked for a hint' : mode === 'final' ? 'Asked for a full review' : 'Sent to Claude for review'
     );
   } catch (e) {
     setOnline(false);
     toast("Couldn't reach the board server. Check that Claude Code is running");
   }
-}
-function confirmFinish() {
-  const b = $('#bFinish');
-  if (b.dataset.armed) {
-    delete b.dataset.armed;
-    b.textContent = 'End session';
-    return true;
-  }
-  b.dataset.armed = '1';
-  b.textContent = 'End session?';
-  setTimeout(() => {
-    delete b.dataset.armed;
-    b.textContent = 'End session';
-  }, 3000);
-  return false;
 }
 $('#msg').addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && !ev.shiftKey) {

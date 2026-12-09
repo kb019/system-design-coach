@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **End session** is now **Full review**: the complete scorecard, what to study next and a
+  reference solution, without ending the session. You can keep improving the design and ask
+  for another; `progress.md` keeps the newest scores.
 - The coach panel is resizable: drag its left edge (or focus it and use the arrow keys),
   double-click to reset. Your width is remembered.
 - Clearer button names: **Hint** is now **Ask**, **Request review** is **Review my design**, and
