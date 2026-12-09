@@ -5,6 +5,8 @@
 - Installable as a Claude Code plugin: `/plugin install system-design-coach --marketplace kb019/system-design-coach`.
   The skill moved to `skills/system-design-coach/`, and `hooks/hooks.json` stops running boards when a
   session ends.
+- The board's HTML, CSS and JS are formatted with Prettier (`npx prettier@3.10.1 --write .`),
+  checked on every pull request. Formatting only: the board looks and works the same.
 - The README is English only, shorter, and leads with installing. The translations were removed.
 - Uninstall never deletes a copy outside `~/.claude/skills/` (such as the repo itself), and leaves a plugin
   install to `/plugin uninstall`.

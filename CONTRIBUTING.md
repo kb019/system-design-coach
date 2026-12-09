@@ -84,6 +84,8 @@ There is no test suite yet. Before opening a pull request:
 ## Pull requests
 
 - Keep each pull request to one change, and say what you tested.
+- Format the board with `npx prettier@3.10.1 --write .` (only the board's HTML, CSS and JS are
+  formatted; settings are in `.prettierrc.json`). A check runs on every pull request.
 - For a board change, include screenshots of the blueprint and paper themes.
 - Add a line to [CHANGELOG.md](CHANGELOG.md) under **Unreleased**.
 

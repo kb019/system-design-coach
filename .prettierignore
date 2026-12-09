@@ -1,0 +1,8 @@
+# Prettier formats only the board (HTML, CSS and JS). Everything else is left alone.
+/*
+!/skills/
+/skills/*/
+!/skills/system-design-coach/
+/skills/system-design-coach/*
+!/skills/system-design-coach/assets/
+**/*.md
