@@ -23,12 +23,12 @@ To use your working copy as the installed skill, link it into your skills folder
 
 ```bash
 # macOS / Linux
-ln -s "$PWD" ~/.claude/skills/system-design-coach
+ln -s "$PWD/skills/system-design-coach" ~/.claude/skills/system-design-coach
 ```
 
 ```powershell
 # Windows (PowerShell)
-cmd /c mklink /J "$env:USERPROFILE\.claude\skills\system-design-coach" "$PWD"
+cmd /c mklink /J "$env:USERPROFILE\.claude\skills\system-design-coach" "$PWD\skills\system-design-coach"
 ```
 
 Restart Claude Code after linking. Your edits are then live in every new session.
@@ -36,20 +36,23 @@ Restart Claude Code after linking. Your edits are then live in every new session
 ## Run the board without Claude
 
 ```bash
+cd skills/system-design-coach
 python3 scripts/server.py --dir /tmp/sdc-test --open
 python3 scripts/wait_for_submission.py --dir /tmp/sdc-test --current   # print the live draft
 python3 scripts/validate_review.py --dir /tmp/sdc-test                 # check a review.json you wrote
 python3 scripts/server.py --dir /tmp/sdc-test --stop
 ```
 
-Write a `review.json` by hand (see [references/review-format.md](references/review-format.md))
+Write a `review.json` by hand (see [references/review-format.md](skills/system-design-coach/references/review-format.md))
 to see how the board shows feedback, redlines and suggested changes.
 
 ## Ground rules
 
+The skill lives in `skills/system-design-coach/`; paths below are inside it.
+
 - **No dependencies, no build step.** Scripts use the Python standard library only, and the
   board stays plain HTML, CSS and JS in `assets/board/` that the browser loads as is: no
-  frameworks, no bundler. [assets/board/README.md](assets/board/README.md) explains which file does what.
+  frameworks, no bundler. [assets/board/README.md](skills/system-design-coach/assets/board/README.md) explains which file does what.
 - **Keep the board's look.** Blueprint and paper themes, line icons drawn in SVG (no emoji),
   signal yellow for selection, red for redlines, no all-caps labels.
 - **Accessibility.** Keyboard focus on everything, touch targets of at least 44 px, and no
@@ -64,9 +67,9 @@ to see how the board shows feedback, redlines and suggested changes.
 
 ## Adding a problem
 
-Add an entry to [references/problems.md](references/problems.md) in the same shape as the
+Add an entry to [references/problems.md](skills/system-design-coach/references/problems.md) in the same shape as the
 others: a level tag (J, M or S), the prompt, round scale numbers, what a strong answer covers,
-and the traps. Add it to the problem table in `README.md` too.
+and the traps. Add it to the problem list in `README.md` too.
 
 ## Testing
 

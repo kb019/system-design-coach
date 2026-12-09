@@ -1,0 +1,15 @@
+{
+  "name": "system-design-coach",
+  "description": "System Design Coach: practise system design on a live whiteboard that Claude reviews.",
+  "owner": {
+    "name": "Bhargav Kodali",
+    "url": "https://github.com/kb019"
+  },
+  "plugins": [
+    {
+      "name": "system-design-coach",
+      "source": "./",
+      "description": "Draw the system. Claude marks it up: redlines, a scorecard, and one-click fixes."
+    }
+  ]
+}

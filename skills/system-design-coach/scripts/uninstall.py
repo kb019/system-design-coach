@@ -4,6 +4,8 @@
 Stops any running boards, keeps or deletes the saved sessions and progress in
 ~/.system-design-coach/, then removes the skill itself. If the skill is installed as a
 link (symlink or junction), only the link is removed, never the folder it points to.
+A plugin install is left to `/plugin uninstall`, and a copy that is not in a
+.claude/skills/ folder (such as the repo itself) is never deleted.
 
 Ask the user first, then pass --keep-sessions or --delete-sessions. Without either flag
 it asks in the terminal when it can, and otherwise exits with code 2.
@@ -34,11 +36,23 @@ def is_link(p):
         return False
 
 
+PLUGIN_UNINSTALL = "/plugin uninstall system-design-coach@system-design-coach"
+
+
+def installed_as_plugin():
+    """True when this copy lives in Claude Code's plugin folder (~/.claude/plugins/...)."""
+    parts = [p.lower() for p in Path(os.path.abspath(__file__)).parts]
+    return any(a == ".claude" and b == "plugins" for a, b in zip(parts, parts[1:]))
+
+
 def find_install():
-    """The installed skill folder, as Claude Code sees it (links not followed)."""
+    """The installed skill folder, as Claude Code sees it (links not followed).
+    Only a folder directly in a .claude/skills/ folder counts, so the repo's own
+    skills/system-design-coach/ is never mistaken for an install."""
     here = Path(os.path.abspath(__file__)).parent.parent
     for cand in (here, Path.home() / ".claude" / "skills" / SKILL_NAME):
-        if cand.parent.name == "skills" and (is_link(cand) or (cand / "SKILL.md").is_file()):
+        if (cand.parent.name == "skills" and cand.parent.parent.name == ".claude"
+                and (is_link(cand) or (cand / "SKILL.md").is_file())):
             return cand
     return None
 
@@ -58,7 +72,8 @@ def main():
     data_dir = Path.home() / DATA_DIR_NAME
     sessions = [p for p in data_dir.glob("*") if p.is_dir()] if data_dir.is_dir() else []
     has_progress = any(data_dir.glob("*/progress.md"))
-    install = find_install()
+    plugin = installed_as_plugin()
+    install = None if plugin else find_install()
 
     delete = args.delete_sessions
     if data_dir.is_dir() and not (args.keep_sessions or args.delete_sessions) and not args.dry_run:
@@ -80,9 +95,10 @@ def main():
     if data_dir.is_dir():
         verb = "delete" if delete else "keep" if args.keep_sessions or not args.dry_run else "keep or delete"
         plan.append(f"{verb} {data_dir} ({len(sessions)} session(s))")
-    if install is None:
-        plan.append("skill folder not found under a skills/ folder: remove it yourself "
-                    "(or with /plugin if it came from a plugin)")
+    if plugin:
+        plan.append(f"leave the plugin to Claude Code: run {PLUGIN_UNINSTALL}")
+    elif install is None:
+        plan.append("skill folder not found in ~/.claude/skills/: remove it yourself")
     elif is_link(install):
         plan.append(f"remove the link {install} (the folder it points to is left alone)")
     else:
@@ -111,7 +127,10 @@ def main():
     else:
         shutil.rmtree(install)
         print(f"deleted {install}")
-    print("Uninstalled. Restart Claude Code to drop the skill from this session.")
+    if plugin:
+        print(f"Sessions done. To remove the plugin itself, run {PLUGIN_UNINSTALL} in Claude Code.")
+    else:
+        print("Uninstalled. Restart Claude Code to drop the skill from this session.")
 
 
 if __name__ == "__main__":

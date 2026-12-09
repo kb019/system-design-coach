@@ -60,4 +60,4 @@ js/                 (listed in load order)
 
 Run `python3 scripts/server.py --dir /tmp/sdc-test --open`, write a sample `review.json` (and a
 `cloud.json` if you touched the cloud view) into that folder, and check both themes with the
-browser console open. See [CONTRIBUTING.md](../../CONTRIBUTING.md).
+browser console open. See [CONTRIBUTING.md](../../../../CONTRIBUTING.md).

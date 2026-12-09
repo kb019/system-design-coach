@@ -10,7 +10,7 @@ Fixes go into the latest version on `main`; older copies are not patched.
 
 ## What the skill does on your machine
 
-- `scripts/server.py` binds to `127.0.0.1` only and rejects requests whose `Host` header isn't
+- The board server (`scripts/server.py`) binds to `127.0.0.1` only and rejects requests whose `Host` header isn't
   local, to block DNS rebinding from other websites.
 - Session data stays in `~/.system-design-coach/`. The board loads fonts from Google Fonts and
   makes no other outside requests.

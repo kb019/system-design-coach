@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Installable as a Claude Code plugin: `/plugin install system-design-coach --marketplace kb019/system-design-coach`.
+  The skill moved to `skills/system-design-coach/`, and `hooks/hooks.json` stops running boards when a
+  session ends.
+- The README is English only, shorter, and leads with installing. The translations were removed.
+- Uninstall never deletes a copy outside `~/.claude/skills/` (such as the repo itself), and leaves a plugin
+  install to `/plugin uninstall`.
 - Split the board from one `canvas.html` into `assets/board/`: `index.html`, five stylesheets
   and fourteen scripts, with a guide to the files. No change to how the board looks or works.
 - Progress notes are saved per session (`<session>/progress.md`) 

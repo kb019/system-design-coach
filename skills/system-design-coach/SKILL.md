@@ -126,7 +126,8 @@ their saved sessions and progress in `~/.system-design-coach/` (say how many ses
 are; `python3 scripts/uninstall.py --dry-run` shows it). Then run
 `python3 scripts/uninstall.py --keep-sessions` or `--delete-sessions` to match their answer.
 It stops running boards, keeps or deletes the data, and removes the skill. A linked install
-loses only the link. Tell them to restart Claude Code.
+loses only the link. Tell them to restart Claude Code. If the coach is installed as a plugin,
+the script leaves it in place and prints the `/plugin uninstall` command: tell the user to run it.
 
 ## Files
 - `scripts/server.py`: local canvas server (127.0.0.1 only, stdlib only).

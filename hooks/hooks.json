@@ -1,0 +1,15 @@
+{
+  "description": "Stop any running whiteboards when the Claude Code session ends.",
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/system-design-coach/scripts/stop_boards.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/skills/system-design-coach/scripts/stop_boards.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

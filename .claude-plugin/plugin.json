@@ -1,0 +1,14 @@
+{
+  "name": "system-design-coach",
+  "displayName": "System Design Coach",
+  "version": "0.1.0",
+  "description": "A system design coach with a live whiteboard. Draw an architecture in the browser; Claude reviews it, redlines the problems, scores it and suggests fixes you can apply in one click. Learn and interview modes.",
+  "author": {
+    "name": "Bhargav Kodali",
+    "url": "https://github.com/kb019"
+  },
+  "homepage": "https://github.com/kb019/system-design-coach",
+  "repository": "https://github.com/kb019/system-design-coach",
+  "license": "MIT",
+  "keywords": ["system-design", "interview-preparation", "whiteboard", "architecture", "learning", "agent-skills"]
+}
