@@ -318,31 +318,6 @@ h1 {
   height: auto;
   border-radius: 3px;
 }
-.titleblock {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1.5px solid var(--rule-strong);
-}
-.titleblock div {
-  padding: 8px 14px 9px;
-  border-right: 1px solid var(--rule);
-}
-.titleblock div:last-child {
-  border-right: none;
-}
-.titleblock small {
-  display: block;
-  font: 400 12px var(--font-cond);
-  color: var(--muted);
-}
-.titleblock span {
-  font-weight: 500;
-  font-size: 15px;
-}
-.titleblock .redlined {
-  color: var(--red);
-}
-
 /* ---------- sections ---------- */
 main section:not(.hero) {
   padding: 40px 0 8px;
@@ -685,15 +660,6 @@ details .code {
   .features,
   .shots {
     grid-template-columns: 1fr;
-  }
-  .titleblock {
-    grid-template-columns: 1fr 1fr;
-  }
-  .titleblock div:nth-child(2) {
-    border-right: none;
-  }
-  .titleblock div:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--rule);
   }
   .sheet-frame {
     padding: 8px;
