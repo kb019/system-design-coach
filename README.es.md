@@ -35,9 +35,9 @@ más precisa será la revisión.
 > `~/.system-design-coach/`. La pizarra, el banco de problemas y el formato de revisión seguirán cambiando.
 
 <p align="center">
-  <img src="docs/assets/board-review.png" width="900" alt="La pizarra en el tema blueprint con el diseño de un acortador de URL en revisión. La base de datos de enlaces tiene un círculo rojo y una insignia de problema, una caché Redis sugerida se previsualiza en verde con borde discontinuo, la conexión directa a la base que se elimina aparece en rojo, y el panel del coach a la derecha muestra la revisión, el siguiente paso y una tabla de puntuación de cinco filas.">
+  <img src="docs/assets/demo.gif" width="900" alt="Demo: se dibuja un acortador de URL en la pizarra, se pide una revisión, aparecen la corrección en rojo y la puntuación de Claude, se previsualiza y aplica una caché sugerida, y se ve el diseño en AWS con sus costes mensuales.">
   <br>
-  <sub>Una revisión en curso: una corrección en rojo, una pregunta, dos aciertos, una tabla de puntuación y una caché sugerida en vista previa.</sub>
+  <sub>Dibuja un diseño, recibe la revisión de Claude, aplica una corrección con un clic y míralo en la nube.</sub>
 </p>
 
 <a id="news"></a>

@@ -34,9 +34,9 @@ review.
 > `~/.system-design-coach/`. Expect the board, the problem bank and the review format to keep changing.
 
 <p align="center">
-  <img src="docs/assets/board-review.png" width="900" alt="The blueprint board with a URL shortener design under review. The links database has a red ring and an issue badge, a suggested Redis cache is previewed in green with a dashed outline, the removed direct link to the database is shown in red, and the coach panel on the right shows the review, the next step and a five-row scorecard.">
+  <img src="docs/assets/demo.gif" width="900" alt="Demo: drawing a URL shortener on the board, asking for a review, Claude's redline and scorecard appearing, previewing and applying a suggested cache, then viewing the design on AWS with monthly costs.">
   <br>
-  <sub>A review in progress: one redline, a question, two good calls, a scorecard, and a suggested cache being previewed.</sub>
+  <sub>Draw a design, get Claude's review, apply a fix in one click, and see it on the cloud.</sub>
 </p>
 
 ## News
