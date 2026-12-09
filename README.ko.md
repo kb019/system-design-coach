@@ -29,9 +29,9 @@
 > 초기 버전입니다. **보드는 로컬**인 `127.0.0.1`에서 실행되며, 모든 세션을 일반 JSON 파일로 `~/.system-design-coach/`에 저장합니다. 보드, 문제 모음, 리뷰 형식은 앞으로도 바뀔 수 있습니다.
 
 <p align="center">
-  <img src="docs/assets/demo.gif" width="900" alt="데모: 보드에 URL 단축 서비스를 그리고 리뷰를 요청하면 Claude의 빨간 펜과 점수표가 나타나고, 제안된 캐시를 미리 보고 적용한 뒤, 월 비용과 함께 AWS에서 설계를 보여 줌.">
+  <img src="docs/assets/demo.gif" width="900" alt="데모: Claude Code 터미널에서 세션을 시작하고, 보드에 URL 단축 서비스를 그리고 리뷰를 요청하면 Claude의 빨간 펜과 점수표가 나타나고, 제안된 캐시를 미리 보고 적용한 뒤, 월 비용과 함께 AWS에서 설계를 보여 줌.">
   <br>
-  <sub>설계를 그리고, Claude의 리뷰를 받고, 클릭 한 번으로 수정을 적용하고, 클라우드에서 확인하세요.</sub>
+  <sub>Claude Code에서 시작해 설계를 그리고, Claude의 리뷰를 받고, 클릭 한 번으로 수정을 적용하고, 클라우드에서 확인하세요.</sub>
 </p>
 
 <a id="news"></a>

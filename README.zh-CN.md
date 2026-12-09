@@ -29,9 +29,9 @@
 > 早期版本。**白板在本地运行**于 `127.0.0.1`，每次练习都以纯 JSON 文件保存在 `~/.system-design-coach/` 中。白板、题库和评审格式仍会继续变化。
 
 <p align="center">
-  <img src="docs/assets/demo.gif" width="900" alt="演示：在白板上画出短链接服务，请求评审，Claude 的红笔批注和评分卡出现，预览并应用建议的缓存，然后在 AWS 上查看设计和月度费用。">
+  <img src="docs/assets/demo.gif" width="900" alt="演示：在 Claude Code 终端中开始练习，在白板上画出短链接服务，请求评审，Claude 的红笔批注和评分卡出现，预览并应用建议的缓存，然后在 AWS 上查看设计和月度费用。">
   <br>
-  <sub>画出设计，获得 Claude 的评审，一键应用修正，再看看它在云上的样子。</sub>
+  <sub>在 Claude Code 中开始，画出设计，获得 Claude 的评审，一键应用修正，再看看它在云上的样子。</sub>
 </p>
 
 <a id="news"></a>

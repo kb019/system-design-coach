@@ -30,9 +30,9 @@ Vous dessinez une architecture dans un canevas du navigateur. Claude la lit comm
 > `~/.system-design-coach/`. Le tableau, la banque d'exercices et le format des revues vont encore évoluer.
 
 <p align="center">
-  <img src="docs/assets/demo.gif" width="900" alt="Démo : on dessine un raccourcisseur d'URL sur le tableau, on demande une revue, la correction en rouge et la grille de notes de Claude apparaissent, on prévisualise puis applique un cache suggéré, et on voit la conception sur AWS avec ses coûts mensuels.">
+  <img src="docs/assets/demo.gif" width="900" alt="Démo : on lance une séance depuis le terminal Claude Code, on dessine un raccourcisseur d'URL sur le tableau, on demande une revue, la correction en rouge et la grille de notes de Claude apparaissent, on prévisualise puis applique un cache suggéré, et on voit la conception sur AWS avec ses coûts mensuels.">
   <br>
-  <sub>Dessinez une conception, recevez la revue de Claude, appliquez une correction en un clic, et voyez-la sur le cloud.</sub>
+  <sub>Lancez Claude Code, dessinez une conception, recevez la revue de Claude, appliquez une correction en un clic, et voyez-la sur le cloud.</sub>
 </p>
 
 <a id="news"></a>

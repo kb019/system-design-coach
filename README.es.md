@@ -35,9 +35,9 @@ más precisa será la revisión.
 > `~/.system-design-coach/`. La pizarra, el banco de problemas y el formato de revisión seguirán cambiando.
 
 <p align="center">
-  <img src="docs/assets/demo.gif" width="900" alt="Demo: se dibuja un acortador de URL en la pizarra, se pide una revisión, aparecen la corrección en rojo y la puntuación de Claude, se previsualiza y aplica una caché sugerida, y se ve el diseño en AWS con sus costes mensuales.">
+  <img src="docs/assets/demo.gif" width="900" alt="Demo: se inicia una sesión desde la terminal de Claude Code, se dibuja un acortador de URL en la pizarra, se pide una revisión, aparecen la corrección en rojo y la puntuación de Claude, se previsualiza y aplica una caché sugerida, y se ve el diseño en AWS con sus costes mensuales.">
   <br>
-  <sub>Dibuja un diseño, recibe la revisión de Claude, aplica una corrección con un clic y míralo en la nube.</sub>
+  <sub>Empieza en Claude Code, dibuja un diseño, recibe la revisión de Claude, aplica una corrección con un clic y míralo en la nube.</sub>
 </p>
 
 <a id="news"></a>

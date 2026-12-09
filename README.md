@@ -34,9 +34,9 @@ review.
 > `~/.system-design-coach/`. Expect the board, the problem bank and the review format to keep changing.
 
 <p align="center">
-  <img src="docs/assets/demo.gif" width="900" alt="Demo: drawing a URL shortener on the board, asking for a review, Claude's redline and scorecard appearing, previewing and applying a suggested cache, then viewing the design on AWS with monthly costs.">
+  <img src="docs/assets/demo.gif" width="900" alt="Demo: starting a session from the Claude Code terminal, drawing a URL shortener on the board, asking for a review, Claude's redline and scorecard appearing, previewing and applying a suggested cache, then viewing the design on AWS with monthly costs.">
   <br>
-  <sub>Draw a design, get Claude's review, apply a fix in one click, and see it on the cloud.</sub>
+  <sub>Start in Claude Code, draw a design, get Claude's review, apply a fix in one click, and see it on the cloud.</sub>
 </p>
 
 ## News
