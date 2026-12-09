@@ -7,7 +7,6 @@ Serves the board (assets/board/) and a tiny JSON API backed by files in --dir:
   submission.json  latest submission (Review / Hint / Finish), versioned
   review.json      written by Claude, shown in the canvas
   cloud.json       optional, written by Claude: the design mapped to cloud services
-  history/         every submission, kept for reference
 
 Binds to 127.0.0.1 only. Stdlib only.
 """
@@ -126,8 +125,6 @@ def make_handler(state_dir: Path, port_ref):
                 }
                 write_json(state_dir / "submission.json", rec)
                 write_json(state_dir / "draft.json", {"diagram": rec["diagram"], "notes": rec["notes"]})
-                (state_dir / "history").mkdir(exist_ok=True)
-                write_json(state_dir / "history" / f"submission-{version:03d}.json", rec)
             return self._send(200, {"ok": True, "version": version})
 
     return Handler

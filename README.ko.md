@@ -154,7 +154,7 @@ Claude가 문제, 레벨(주니어부터 스태프까지), 모드를 함께 정�
 |---|---|---|
 | `problem.json` | Claude | 문제 설명: 요구 사항, 규모, 제한 시간 |
 | `draft.json` | 캔버스 | 작업 중인 그림, 자동 저장 |
-| `submission.json` | 캔버스 | Hint, Review, Finish를 누를 때마다의 제출. 버전이 매겨지고 모든 버전이 `history/`에 저장됨 |
+| `submission.json` | 캔버스 | 가장 최근의 Hint, Review, Finish 제출(버전 번호 포함) |
 | `review.json` | Claude | 주석, 점수, 수정 제안, 마지막에는 참고 구성도 |
 | `cloud.json` | Claude | 선택 사항: 클라우드별 서비스 매핑, 비용, 주석 |
 | `progress.md` | Claude | Finish 후 작성: 이번 세션의 점수, 약점, 다음에 연습할 것 |

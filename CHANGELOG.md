@@ -6,6 +6,8 @@
   and fourteen scripts, with a guide to the files. No change to how the board looks or works.
 - Progress notes are saved per session (`<session>/progress.md`) 
   New sessions read the most recent few.
+- Submissions are no longer copied to `history/`. Nothing read those copies; the latest
+  submission is still in `submission.json`.
 
 ## 2026-12-08
 

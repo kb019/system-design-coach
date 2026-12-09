@@ -175,7 +175,7 @@ bruts dans `~/.system-design-coach/<date>-<nom>/` : vous pouvez tout lire, compa
 |---|---|---|
 | `problem.json` | Claude | l'énoncé : exigences, échelle, durée |
 | `draft.json` | le canevas | votre travail en cours, enregistré automatiquement |
-| `submission.json` | le canevas | chaque Hint, Review ou Finish, versionné, toutes les versions étant gardées dans `history/` |
+| `submission.json` | le canevas | le dernier Hint, Review ou Finish, avec son numéro de version |
 | `review.json` | Claude | annotations, notes, modifications suggérées et, à la fin, un schéma de référence |
 | `cloud.json` | Claude | facultatif : correspondance des services par cloud, coûts et annotations |
 | `progress.md` | Claude | après Finish : les notes de la séance, les points faibles et quoi travailler ensuite |

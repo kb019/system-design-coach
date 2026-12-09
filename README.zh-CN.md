@@ -154,7 +154,7 @@ Claude 会和你确定题目、级别（初级到 staff）和模式，在 `http:
 |---|---|---|
 | `problem.json` | Claude | 题目说明：需求、规模、时限 |
 | `draft.json` | 画布 | 你正在画的内容，自动保存 |
-| `submission.json` | 画布 | 每次 Hint、Review 或 Finish 的提交，带版本号，所有版本都保存在 `history/` |
+| `submission.json` | 画布 | 最近一次 Hint、Review 或 Finish 的提交，带版本号 |
 | `review.json` | Claude | 批注、评分、修改建议，以及最后的参考架构图 |
 | `cloud.json` | Claude | 可选：各云的服务映射、费用和批注 |
 | `progress.md` | Claude | 按下 Finish 后写入：本次练习的评分、薄弱点和接下来要练习的内容 |

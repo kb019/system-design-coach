@@ -173,7 +173,7 @@ cloud resource नहीं बनाता।**
 |---|---|---|
 | `problem.json` | Claude | प्रश्न का विवरण: ज़रूरतें, scale, समय सीमा |
 | `draft.json` | कैनवास | आपका चल रहा काम, अपने-आप सेव |
-| `submission.json` | कैनवास | हर Hint, Review या Finish, version के साथ, और हर version `history/` में |
+| `submission.json` | कैनवास | सबसे हाल का Hint, Review या Finish, version नंबर के साथ |
 | `review.json` | Claude | टिप्पणियाँ, स्कोर, सुझाए गए बदलाव और आख़िर में एक reference डायग्राम |
 | `cloud.json` | Claude | वैकल्पिक: हर क्लाउड की service mapping, लागत और टिप्पणियाँ |
 | `progress.md` | Claude | Finish के बाद: इस सेशन के स्कोर, कमज़ोरियाँ और आगे क्या प्रैक्टिस करना है |

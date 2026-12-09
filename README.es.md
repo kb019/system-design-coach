@@ -179,7 +179,7 @@ planos en `~/.system-design-coach/<fecha>-<nombre>/`, así que puedes leer, comp
 |---|---|---|
 | `problem.json` | Claude | el enunciado: requisitos, escala, tiempo |
 | `draft.json` | el lienzo | tu trabajo en curso, guardado automáticamente |
-| `submission.json` | el lienzo | cada Hint, Review o Finish, con versión, y todas las versiones guardadas en `history/` |
+| `submission.json` | el lienzo | el último Hint, Review o Finish, con su número de versión |
 | `review.json` | Claude | anotaciones, puntuaciones, cambios sugeridos y, al final, un diagrama de referencia |
 | `cloud.json` | Claude | opcional: correspondencia de servicios por nube, costes y anotaciones |
 | `progress.md` | Claude | tras Finish: las puntuaciones de la sesión, los puntos débiles y qué practicar después |

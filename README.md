@@ -168,7 +168,7 @@ files in `~/.system-design-coach/<date>-<slug>/`, so you can read, diff or keep 
 |---|---|---|
 | `problem.json` | Claude | the brief: requirements, scale, timebox |
 | `draft.json` | the canvas | your work in progress, autosaved |
-| `submission.json` | the canvas | each Hint, Review or Finish, versioned, with every version kept in `history/` |
+| `submission.json` | the canvas | the latest Hint, Review or Finish, with its version number |
 | `review.json` | Claude | annotations, scores, suggested changes and, at the end, a reference diagram |
 | `cloud.json` | Claude | optional per-cloud service mapping, costs and annotations |
 | `progress.md` | Claude | after Finish: this session's scores, weak spots and what to practise next |

@@ -154,7 +154,7 @@ Claude があなたと問題、レベル（ジュニアからスタッフまで�
 |---|---|---|
 | `problem.json` | Claude | 問題の説明：要件、規模、制限時間 |
 | `draft.json` | キャンバス | 作業中の図。自動保存 |
-| `submission.json` | キャンバス | Hint、Review、Finish のたびの提出。版番号つきで、全版を `history/` に保存 |
+| `submission.json` | キャンバス | 最新の Hint、Review、Finish の提出（版番号つき） |
 | `review.json` | Claude | 注釈、スコア、修正案、最後に参考構成図 |
 | `cloud.json` | Claude | 任意：クラウドごとのサービス対応、費用、注釈 |
 | `progress.md` | Claude | Finish 後に作成：このセッションのスコア、苦手、次に練習すること |
