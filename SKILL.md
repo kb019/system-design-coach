@@ -56,11 +56,13 @@ Repeat until the user presses **Finish** or says they're done:
 
 1. **Wait for a submission**:
    `python3 scripts/wait_for_submission.py --dir <session-dir>`
-   (run it with a ~10-minute timeout). It blocks until the user presses a button,
-   then prints the diagram as text: components with ids, connections, notes, the user's
-   message, and some automatic heuristic checks. On `TIMEOUT` just run it again. If the
-   user types to you in the terminal instead, answer them, then go back to waiting. To
-   look at the work-in-progress without a submission, add `--current`.
+   Run it **in the background**, so you can keep talking to the user while it waits; you
+   are notified when it exits. When the user presses a button, it prints the diagram as
+   text (components with ids, connections, notes, the user's message, and some automatic
+   heuristic checks) and exits. On `TIMEOUT` (after 9 minutes) just run it again. If the
+   user types to you in the terminal meanwhile, answer them and leave the wait running.
+   Keep only one wait running at a time. To look at the work in progress without a
+   submission, run it with `--current` (this returns at once, so no background needed).
 2. **Review** it with `references/rubric.md` (read it at the first review) and the
    problem's entry in `references/problems.md`. The submission's `mode` sets your job:
    - `hint`: one nudge from the hint ladder in the rubric. No scores. Don't reveal the answer.
